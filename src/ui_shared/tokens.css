@@ -1,0 +1,26 @@
+/* BALSONS Enterprise Operating System — Official Brand Tokens (BHLS-VDBSS-001) */
+:root {
+  /* Primary & Accent Colours */
+  --bhls-teal: #0097B2;
+  --bhls-teal-hover: #007E95;
+  --bhls-red: #E64646;
+  --bhls-red-hover: #C93737;
+
+  /* Supporting Neutral Palette */
+  --bhls-ink: #17313A;
+  --bhls-bg: #FFFFFF;
+  --bhls-soft-teal: #EAF5F7;
+  --bhls-border: #D8E2E5;
+  --bhls-muted: #62757B;
+  --bhls-surface-subtle: #F7FAFB;
+  --bhls-soft-red: #FDF1F1;
+
+  /* Typography */
+  --bhls-font-display: 'Aptos Display', 'Aptos', Arial, sans-serif;
+  --bhls-font-body: 'Aptos', Arial, sans-serif;
+
+  /* Radii & Spacing */
+  --bhls-radius-sm: 4px;
+  --bhls-radius-md: 6px;
+  --bhls-touch-min: 44px;
+}

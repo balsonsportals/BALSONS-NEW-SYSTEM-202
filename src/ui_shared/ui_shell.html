@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS Enterprise Operating System</title>
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./components.css">
+</head>
+<body>
+  <header class="bhls-header" role="banner">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT</div>
+      </div>
+      <span id="bhls-conn-status" class="bhls-status bhls-status-ok">[OK] ONLINE</span>
+    </div>
+    <div class="bhls-context-bar">
+      <span id="bhls-portal-context">Portal: 00_MASTER_CONTROL</span>
+      <span id="bhls-user-context">User: Verification Pending</span>
+    </div>
+  </header>
+
+  <nav class="bhls-nav" aria-label="Portal Navigation">
+    <button type="button" class="bhls-nav-btn is-active" aria-current="page" data-tab="dashboard">Dashboard</button>
+    <button type="button" class="bhls-nav-btn" data-tab="registers">Registers</button>
+    <button type="button" class="bhls-nav-btn" data-tab="transactions">Transactions</button>
+    <button type="button" class="bhls-nav-btn" data-tab="reports">Reports</button>
+    <button type="button" class="bhls-nav-btn" data-tab="settings">Settings</button>
+  </nav>
+
+  <main class="bhls-main" id="bhls-main-area">
+    <section>
+      <h1 class="bhls-page-title" id="bhls-page-title">Enterprise Control Overview</h1>
+      <p class="bhls-page-desc" id="bhls-page-desc">Last verified refresh: —</p>
+    </section>
+
+    <div id="bhls-alert-region" role="status" aria-live="polite"></div>
+
+    <section class="bhls-kpi-grid" aria-label="Operational Summary Cards">
+      <article class="bhls-kpi-card">
+        <div class="bhls-kpi-label">Total Records</div>
+        <div class="bhls-kpi-value" id="kpi-total">—</div>
+        <div class="bhls-kpi-meta">Period: —</div>
+      </article>
+      <article class="bhls-kpi-card">
+        <div class="bhls-kpi-label">Pending Approvals</div>
+        <div class="bhls-kpi-value" id="kpi-pending">—</div>
+        <div class="bhls-kpi-meta">Period: —</div>
+      </article>
+      <article class="bhls-kpi-card">
+        <div class="bhls-kpi-label">Completed</div>
+        <div class="bhls-kpi-value" id="kpi-completed">—</div>
+        <div class="bhls-kpi-meta">Period: —</div>
+      </article>
+      <article class="bhls-kpi-card">
+        <div class="bhls-kpi-label">Critical Alerts</div>
+        <div class="bhls-kpi-value" id="kpi-alerts">—</div>
+        <div class="bhls-kpi-meta">Period: —</div>
+      </article>
+    </section>
+
+    <section id="bhls-work-area">
+      <div class="bhls-table-wrap">
+        <div class="bhls-state-box" id="bhls-table-empty">No operational portal selected.</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bhls-dialog-backdrop" id="bhls-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bhls-modal-title">
+    <div class="bhls-dialog">
+      <h2 class="bhls-page-title" id="bhls-modal-title">Confirmation</h2>
+      <p class="bhls-page-desc" id="bhls-modal-body"></p>
+      <div class="bhls-btn-row">
+        <button type="button" class="bhls-btn bhls-btn-secondary" id="bhls-modal-cancel">CANCEL / BACK</button>
+        <button type="button" class="bhls-btn bhls-btn-destructive" id="bhls-modal-confirm">DELETE / REVOKE</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bhls-footer">
+    Difficult We Do Easily, Impossible Takes Little Time...!
+  </footer>
+
+  <script src="./ui_client.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — HR Lifecycle Requests</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+  </style>
+</head>
+<body>
+  <header class="bhls-header">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS HR LIFECYCLE REQUESTS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • Dual-Control HR Approval</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] NO SELF-APPROVAL</span>
+    </div>
+  </header>
+
+  <main class="bhls-main">
+    <div id="req-alert" role="status" aria-live="polite"></div>
+    <form id="form-hr-req">
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="hrq-emp">Employee ID <span class="bhls-required-star">*</span></label>
+        <input class="bhls-input" id="hrq-emp" type="text" placeholder="e.g. BHLS-EMP-00001">
+      </div>
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="hrq-type">Request Type <span class="bhls-required-star">*</span></label>
+        <select class="bhls-select" id="hrq-type">
+          <option value="">-- Select Request Type --</option>
+          <option value="ONBOARDING">Onboarding</option>
+          <option value="TRANSFER">Transfer</option>
+          <option value="STATUS_UPDATE">Status Update</option>
+          <option value="SEPARATION">Separation</option>
+          <option value="PROFILE_CORRECTION">Profile Correction</option>
+        </select>
+      </div>
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="hrq-json">Structured Change JSON <span class="bhls-required-star">*</span></label>
+        <textarea class="bhls-textarea" id="hrq-json" placeholder='{"department":"BHLS-DEP-002"}'></textarea>
+      </div>
+      <div class="bhls-btn-row">
+        <button type="button" class="bhls-btn bhls-btn-primary" id="btn-submit-hrq">SUBMIT HR REQUEST</button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertEl = document.getElementById('req-alert');
+      document.getElementById('btn-submit-hrq').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'hrApi_submitHrRequest',
+          payload: {
+            EMPLOYEE_ID: document.getElementById('hrq-emp').value,
+            REQUEST_TYPE: document.getElementById('hrq-type').value,
+            REQUEST_PAYLOAD_JSON: document.getElementById('hrq-json').value
+          },
+          requiredFields: ['EMPLOYEE_ID', 'REQUEST_TYPE', 'REQUEST_PAYLOAD_JSON'],
+          buttonEl: document.getElementById('btn-submit-hrq'),
+          onSuccess: function (res) {
+            alertEl.innerHTML = '<div class="bhls-alert">Submitted: ' + BalsonsUI.escapeHtml(res.data.HR_REQUEST_ID) + '</div>';
+            document.getElementById('form-hr-req').reset();
+          },
+          onError: function (err) {
+            alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

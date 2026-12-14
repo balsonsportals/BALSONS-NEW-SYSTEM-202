@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — 01 Gate Entry</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+    .ge-panel { display: none; }
+    .ge-panel.is-active { display: block; }
+  </style>
+</head>
+<body>
+  <header class="bhls-header" role="banner">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • 01 GATE ENTRY</div>
+      </div>
+      <span id="ge-net-badge" class="bhls-status bhls-status-ok">[OK] ONLINE REQUIRED</span>
+    </div>
+    <div class="bhls-context-bar">
+      <span id="ge-user-label">Operator: Loading...</span>
+      <span id="ge-refresh-label">Last refresh: —</span>
+    </div>
+  </header>
+
+  <nav class="bhls-nav" aria-label="Gate Entry Sections">
+    <button type="button" class="bhls-nav-btn is-active" aria-current="page" data-panel="panel-muster">Muster</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-person">Person / Visitor</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-vehicle">Vehicle / Mat.</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-passes">RGP / Tools</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-exceptions">Clearance &amp; Ex.</button>
+  </nav>
+
+  <main class="bhls-main">
+    <div id="ge-alert-box" role="status" aria-live="polite"></div>
+
+    <!-- 1. Open Inside Muster & Daily Summary -->
+    <section id="panel-muster" class="ge-panel is-active">
+      <h1 class="bhls-page-title">Live Gate Muster</h1>
+      <p class="bhls-page-desc">Open inside personnel, visitors, vehicles &amp; overdue passes</p>
+      <div class="bhls-kpi-grid" style="margin-top:10px;">
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Employees In</div><div class="bhls-kpi-value" id="kpi-emp-in">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Contractors In</div><div class="bhls-kpi-value" id="kpi-ctr-in">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Visitors In</div><div class="bhls-kpi-value" id="kpi-vis-in">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Vehicles In</div><div class="bhls-kpi-value" id="kpi-veh-in">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Overdue RGPs</div><div class="bhls-kpi-value" id="kpi-rgp-overdue">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Open Exceptions</div><div class="bhls-kpi-value" id="kpi-ex-open">—</div></article>
+      </div>
+      <div class="bhls-btn-row" style="margin-top:10px;">
+        <button type="button" class="bhls-btn bhls-btn-primary" id="btn-refresh-muster">REFRESH MUSTER</button>
+        <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-save-summary">SAVE DAILY SUMMARY</button>
+      </div>
+    </section>
+
+    <!-- 2. Person & Visitor Entry / Exit -->
+    <section id="panel-person" class="ge-panel">
+      <h1 class="bhls-page-title">Person &amp; Visitor Gate Control</h1>
+      <p class="bhls-page-desc">Contractor check-ins enforce live fail-closed HR/Safety eligibility</p>
+      <form id="form-person-entry" style="margin-top:10px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="per-type">Person Type <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="per-type">
+            <option value="">-- Select Person Type --</option>
+            <option value="EMPLOYEE">Employee</option>
+            <option value="CONTRACTOR">Contractor Worker</option>
+            <option value="OTHER">Other Authorised</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="per-id">Employee / Worker ID</label>
+          <input class="bhls-input" id="per-id" type="text" placeholder="e.g. BHLS-EMP-00001">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="per-name">Full Name <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="per-name" type="text" placeholder="Enter full name">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="per-company">Contractor Company ID</label>
+          <input class="bhls-input" id="per-company" type="text" placeholder="Required for Contractors (e.g. BHLS-CTR-0001)">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="per-purpose">Purpose <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="per-purpose" type="text" placeholder="Shift duty / Job work">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-person-in">RECORD ENTRY</button>
+        </div>
+      </form>
+
+      <hr style="margin:14px 0;border:0;border-top:1px solid var(--bhls-border);">
+      <h2 class="bhls-page-title" style="font-size:15px;">Visitor Registration (No Photo Default)</h2>
+      <form id="form-visitor-entry" style="margin-top:8px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="vis-name">Visitor Name <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="vis-name" type="text" placeholder="Full name">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="vis-company">Company Name <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="vis-company" type="text" placeholder="Visitor organisation">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="vis-host">Host Person <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="vis-host" type="text" placeholder="BALSONS host">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="vis-id-type">ID Type <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="vis-id-type">
+            <option value="">-- Select ID Type --</option>
+            <option value="AADHAAR_MASKED">Aadhaar (Last 4 Only)</option>
+            <option value="DL">Driving Licence</option>
+            <option value="PAN">PAN Card</option>
+            <option value="VOTER_ID">Voter ID</option>
+            <option value="PASSPORT">Passport</option>
+            <option value="COMPANY_ID">Company ID</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="vis-id-last4">ID Last 4 Chars <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="vis-id-last4" type="text" maxlength="4" placeholder="4 chars e.g. 4821">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="vis-purpose">Visit Purpose <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="vis-purpose" type="text" placeholder="Purpose of visit">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-visitor-in">CHECK-IN VISITOR</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Vehicle & Material Inward/Outward -->
+    <section id="panel-vehicle" class="ge-panel">
+      <h1 class="bhls-page-title">Vehicle &amp; Material Control</h1>
+      <form id="form-vehicle" style="margin-top:8px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="veh-num">Vehicle Number <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="veh-num" type="text" placeholder="e.g. OD02AB1234">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="veh-type">Vehicle Type <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="veh-type">
+            <option value="">-- Select Vehicle Type --</option>
+            <option value="TRUCK">Truck</option>
+            <option value="TRAILER">Trailer</option>
+            <option value="CRANE_CARRIER">Crane Carrier</option>
+            <option value="PICKUP">Pickup</option>
+            <option value="CAR">Car</option>
+            <option value="TWO_WHEELER">Two Wheeler</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="veh-driver">Driver Name <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="veh-driver" type="text" placeholder="Driver full name">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="veh-purpose">Purpose <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="veh-purpose" type="text" placeholder="Material delivery / shift transport">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-vehicle-in">LOG VEHICLE ENTRY</button>
+        </div>
+      </form>
+
+      <hr style="margin:14px 0;border:0;border-top:1px solid var(--bhls-border);">
+      <h2 class="bhls-page-title" style="font-size:15px;">Material Inward</h2>
+      <form id="form-mat-inward" style="margin-top:8px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="min-challan">Challan / Invoice No <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="min-challan" type="text" placeholder="DC / Invoice reference">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="min-supplier">Supplier / Consignor <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="min-supplier" type="text" placeholder="Vendor / party name">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="min-summary">Material Summary <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="min-summary" type="text" placeholder="Item description & qty">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-mat-in">LOG MATERIAL INWARD</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4. Outward RGP/NRGP & Tool Movement -->
+    <section id="panel-passes" class="ge-panel">
+      <h1 class="bhls-page-title">RGP / NRGP &amp; Tool Movement</h1>
+      <p class="bhls-page-desc">Outward dispatches &amp; tools require an approved OPEN Gate Pass ID</p>
+      <form id="form-tool-move" style="margin-top:8px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="gtm-dir">Direction <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="gtm-dir">
+            <option value="">-- Select Direction --</option>
+            <option value="INWARD">Inward</option>
+            <option value="OUTWARD">Outward</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="gtm-asset-type">Asset Type <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="gtm-asset-type">
+            <option value="">-- Select Asset Type --</option>
+            <option value="STORE_TOOL">Store Tool</option>
+            <option value="OPS_EQUIPMENT">Operations Equipment</option>
+            <option value="VENDOR_ASSET">Vendor Asset</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="gtm-asset-name">Tool / Equipment Name <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="gtm-asset-name" type="text" placeholder="Asset name & serial">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="gtm-pass-id">Approved Gate Pass ID (Required if Outward)</label>
+          <input class="bhls-input" id="gtm-pass-id" type="text" placeholder="e.g. BHLS-GP-26-00001">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="gtm-carrier">Carrier Name <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="gtm-carrier" type="text" placeholder="Responsible carrier">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-tool">LOG TOOL MOVEMENT</button>
+          <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-flag-overdue">SCAN OVERDUE RGPs</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 5. Gate Exceptions & Supervisor Control -->
+    <section id="panel-exceptions" class="ge-panel">
+      <h1 class="bhls-page-title">Gate Exceptions &amp; Contingency Back-Entry</h1>
+      <p class="bhls-page-desc">Escalates overdue RGPs, missing exits, or internet outage log entries</p>
+      <form id="form-exception" style="margin-top:8px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="gex-type">Exception Type <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="gex-type">
+            <option value="">-- Select Exception Type --</option>
+            <option value="MISSING_EXIT">Missing Exit</option>
+            <option value="OVERDUE_RGP">Overdue RGP</option>
+            <option value="EXPIRED_CLEARANCE">Expired Clearance</option>
+            <option value="UNREGISTERED_WORKER">Unregistered Worker</option>
+            <option value="CONTINGENCY_BACK_ENTRY">Outage Contingency Back-Entry</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="gex-sev">Severity <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="gex-sev">
+            <option value="">-- Select Severity --</option>
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+            <option value="CRITICAL">Critical</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="gex-desc">Description <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="gex-desc" type="text" placeholder="Factual incident / outage note">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="gex-sup">Escalate To Supervisor User ID <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="gex-sup" type="text" placeholder="e.g. BHLS-USR-00003">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-danger" id="btn-save-exception">RAISE EXCEPTION</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertBox = document.getElementById('ge-alert-box');
+      function showAlert(msg, isError, corrId) {
+        var cls = isError ? 'bhls-alert bhls-alert-error' : 'bhls-alert';
+        var suffix = corrId ? ' (Ref: ' + BalsonsUI.escapeHtml(corrId) + ')' : '';
+        alertBox.innerHTML = '<div class="' + cls + '">' + BalsonsUI.escapeHtml(msg) + suffix + '</div>';
+      }
+
+      document.querySelectorAll('.bhls-nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.bhls-nav-btn').forEach(function (b) { b.classList.remove('is-active'); b.removeAttribute('aria-current'); });
+          document.querySelectorAll('.ge-panel').forEach(function (p) { p.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-current', 'page');
+          document.getElementById(btn.getAttribute('data-panel')).classList.add('is-active');
+        });
+      });
+
+      function refreshMuster() {
+        BalsonsUI.submitAction({
+          serverFn: 'geApi_getDashboardAndMuster',
+          payload: {},
+          requiredFields: [],
+          buttonEl: document.getElementById('btn-refresh-muster'),
+          onSuccess: function (res) {
+            var d = res.data;
+            document.getElementById('ge-user-label').textContent = 'Operator: ' + d.user.displayName;
+            document.getElementById('ge-refresh-label').textContent = 'Last refresh: ' + d.refreshedAt;
+            document.getElementById('kpi-emp-in').textContent = d.metrics.employeesInside;
+            document.getElementById('kpi-ctr-in').textContent = d.metrics.contractorsInside;
+            document.getElementById('kpi-vis-in').textContent = d.metrics.visitorsInside;
+            document.getElementById('kpi-veh-in').textContent = d.metrics.vehiclesInside;
+            document.getElementById('kpi-rgp-overdue').textContent = d.metrics.overdueRgpCount;
+            document.getElementById('kpi-ex-open').textContent = d.metrics.openExceptionsCount;
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      }
+
+      document.getElementById('btn-refresh-muster').addEventListener('click', refreshMuster);
+
+      document.getElementById('btn-save-summary').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'geApi_generateDailySummary',
+          payload: { summaryDateYmd: new Date().toISOString().slice(0, 10) },
+          requiredFields: [],
+          buttonEl: document.getElementById('btn-save-summary'),
+          onSuccess: function (res) { showAlert('Daily summary saved: ' + res.data.SUMMARY_ID, false, res.correlationId); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-person-in').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'geApi_recordPersonEntry',
+          payload: {
+            PERSON_TYPE: document.getElementById('per-type').value,
+            PERSON_ID: document.getElementById('per-id').value,
+            PERSON_NAME: document.getElementById('per-name').value,
+            COMPANY_ID: document.getElementById('per-company').value,
+            PURPOSE: document.getElementById('per-purpose').value,
+            ENTRY_TIME: new Date().toISOString()
+          },
+          requiredFields: ['PERSON_TYPE', 'PERSON_NAME', 'PURPOSE'],
+          buttonEl: document.getElementById('btn-save-person-in'),
+          onSuccess: function (res) {
+            showAlert('Entry logged: ' + res.data.ENTRY_ID, false, res.correlationId);
+            document.getElementById('form-person-entry').reset();
+            refreshMuster();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-visitor-in').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'geApi_recordVisitorEntry',
+          payload: {
+            VISITOR_NAME: document.getElementById('vis-name').value,
+            COMPANY_NAME: document.getElementById('vis-company').value,
+            HOST_PERSON: document.getElementById('vis-host').value,
+            ID_TYPE: document.getElementById('vis-id-type').value,
+            ID_LAST4: document.getElementById('vis-id-last4').value,
+            PURPOSE: document.getElementById('vis-purpose').value,
+            ENTRY_TIME: new Date().toISOString()
+          },
+          requiredFields: ['VISITOR_NAME', 'COMPANY_NAME', 'HOST_PERSON', 'ID_TYPE', 'ID_LAST4', 'PURPOSE'],
+          buttonEl: document.getElementById('btn-save-visitor-in'),
+          onSuccess: function (res) {
+            showAlert('Visitor checked in: ' + res.data.VISITOR_ID, false, res.correlationId);
+            document.getElementById('form-visitor-entry').reset();
+            refreshMuster();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-vehicle-in').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'geApi_recordVehicleEntry',
+          payload: {
+            VEHICLE_NUMBER: document.getElementById('veh-num').value,
+            VEHICLE_TYPE: document.getElementById('veh-type').value,
+            DRIVER_NAME: document.getElementById('veh-driver').value,
+            PURPOSE: document.getElementById('veh-purpose').value,
+            ENTRY_TIME: new Date().toISOString()
+          },
+          requiredFields: ['VEHICLE_NUMBER', 'VEHICLE_TYPE', 'DRIVER_NAME', 'PURPOSE'],
+          buttonEl: document.getElementById('btn-save-vehicle-in'),
+          onSuccess: function (res) {
+            showAlert('Vehicle logged: ' + res.data.VEHICLE_ENTRY_ID, false, res.correlationId);
+            document.getElementById('form-vehicle').reset();
+            refreshMuster();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-mat-in').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'geApi_recordMaterialInward',
+          payload: {
+            CHALLAN_NO: document.getElementById('min-challan').value,
+            SUPPLIER_NAME: document.getElementById('min-supplier').value,
+            MATERIAL_SUMMARY: document.getElementById('min-summary').value,
+            INWARD_TIME: new Date().toISOString()
+          },
+          requiredFields: ['CHALLAN_NO', 'SUPPLIER_NAME', 'MATERIAL_SUMMARY'],
+          buttonEl: document.getElementById('btn-save-mat-in'),
+          onSuccess: function (res) {
+            showAlert('Material inward logged: ' + res.data.INWARD_ID, false, res.correlationId);
+            document.getElementById('form-mat-inward').reset();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-tool').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'geApi_recordToolEquipmentMovement',
+          payload: {
+            DIRECTION: document.getElementById('gtm-dir').value,
+            ASSET_REF_TYPE: document.getElementById('gtm-asset-type').value,
+            ASSET_NAME: document.getElementById('gtm-asset-name').value,
+            GATE_PASS_ID: document.getElementById('gtm-pass-id').value,
+            CARRIER_NAME: document.getElementById('gtm-carrier').value,
+            MOVEMENT_TIME: new Date().toISOString()
+          },
+          requiredFields: ['DIRECTION', 'ASSET_REF_TYPE', 'ASSET_NAME', 'CARRIER_NAME'],
+          buttonEl: document.getElementById('btn-save-tool'),
+          onSuccess: function (res) {
+            showAlert('Tool movement logged: ' + res.data.MOVEMENT_ID, false, res.correlationId);
+            document.getElementById('form-tool-move').reset();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-flag-overdue').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'geApi_flagOverdueGatePasses',
+          payload: { asOfDateYmd: new Date().toISOString().slice(0, 10) },
+          requiredFields: [],
+          buttonEl: document.getElementById('btn-flag-overdue'),
+          onSuccess: function (res) {
+            showAlert('Overdue scan completed. Flagged: ' + res.data.flaggedCount, false, res.correlationId);
+            refreshMuster();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-exception').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'geApi_raiseGateException',
+          payload: {
+            EXCEPTION_TYPE: document.getElementById('gex-type').value,
+            SEVERITY: document.getElementById('gex-sev').value,
+            DESCRIPTION: document.getElementById('gex-desc').value,
+            ESCALATED_TO: document.getElementById('gex-sup').value
+          },
+          requiredFields: ['EXCEPTION_TYPE', 'SEVERITY', 'DESCRIPTION', 'ESCALATED_TO'],
+          buttonEl: document.getElementById('btn-save-exception'),
+          onSuccess: function (res) {
+            showAlert('Exception raised: ' + res.data.EXCEPTION_ID, false, res.correlationId);
+            document.getElementById('form-exception').reset();
+            refreshMuster();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      refreshMuster();
+    })();
+  </script>
+</body>
+</html>

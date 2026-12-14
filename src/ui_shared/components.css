@@ -1,0 +1,320 @@
+/* BALSONS Enterprise Operating System — 12 Reusable Components (BHLS-VDBSS-001) */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bhls-bg);
+  color: var(--bhls-ink);
+  font-family: var(--bhls-font-body);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* 1. Header */
+.bhls-header {
+  background-color: var(--bhls-bg);
+  border-bottom: 2px solid var(--bhls-teal);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bhls-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.bhls-brand-title {
+  font-family: var(--bhls-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--bhls-ink);
+  letter-spacing: 0.3px;
+}
+.bhls-brand-subtitle {
+  font-size: 11px;
+  color: var(--bhls-teal);
+  font-weight: 600;
+}
+.bhls-context-bar {
+  font-size: 12px;
+  color: var(--bhls-muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* 2. Navigation Rail / Tabs */
+.bhls-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 14px;
+  background-color: var(--bhls-surface-subtle);
+  border-bottom: 1px solid var(--bhls-border);
+}
+.bhls-nav-btn {
+  min-height: var(--bhls-touch-min);
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--bhls-radius-sm);
+  color: var(--bhls-ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+.bhls-nav-btn[aria-current="page"],
+.bhls-nav-btn.is-active {
+  background-color: var(--bhls-soft-teal);
+  border-color: var(--bhls-teal);
+  color: var(--bhls-teal);
+  font-weight: 600;
+}
+
+/* 3. Shell & Work Area */
+.bhls-main {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bhls-page-title {
+  margin: 0;
+  font-family: var(--bhls-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--bhls-ink);
+}
+.bhls-page-desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--bhls-muted);
+}
+
+/* 4. Dashboard Metric Cards */
+.bhls-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+.bhls-kpi-card {
+  background-color: var(--bhls-bg);
+  border: 1px solid var(--bhls-border);
+  border-left: 3px solid var(--bhls-teal);
+  border-radius: var(--bhls-radius-md);
+  padding: 10px 12px;
+}
+.bhls-kpi-label {
+  font-size: 11px;
+  color: var(--bhls-muted);
+  font-weight: 500;
+}
+.bhls-kpi-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--bhls-ink);
+  margin: 4px 0 2px;
+}
+.bhls-kpi-meta {
+  font-size: 11px;
+  color: var(--bhls-muted);
+}
+
+/* 5. Buttons (Primary, Secondary, Destructive) */
+.bhls-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bhls-btn {
+  min-height: var(--bhls-touch-min);
+  padding: 8px 16px;
+  border-radius: var(--bhls-radius-sm);
+  font-family: var(--bhls-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.bhls-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.bhls-btn-primary {
+  background-color: var(--bhls-teal);
+  color: var(--bhls-bg);
+}
+.bhls-btn-primary:hover:not(:disabled) {
+  background-color: var(--bhls-teal-hover);
+}
+.bhls-btn-secondary {
+  background-color: var(--bhls-bg);
+  border-color: var(--bhls-border);
+  color: var(--bhls-ink);
+}
+.bhls-btn-destructive {
+  background-color: var(--bhls-red);
+  color: var(--bhls-bg);
+}
+.bhls-btn-destructive:hover:not(:disabled) {
+  background-color: var(--bhls-red-hover);
+}
+
+/* 6. Text Input & Dropdown Forms */
+.bhls-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.bhls-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bhls-ink);
+}
+.bhls-required-star {
+  color: var(--bhls-red);
+  font-weight: 700;
+}
+.bhls-input,
+.bhls-select {
+  min-height: var(--bhls-touch-min);
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--bhls-border);
+  border-radius: var(--bhls-radius-sm);
+  background-color: var(--bhls-bg);
+  color: var(--bhls-ink);
+  font-family: var(--bhls-font-body);
+  font-size: 14px;
+}
+.bhls-input:focus,
+.bhls-select:focus {
+  outline: 2px solid var(--bhls-teal);
+  border-color: var(--bhls-teal);
+}
+.bhls-input[aria-invalid="true"],
+.bhls-select[aria-invalid="true"] {
+  border-color: var(--bhls-red);
+}
+.bhls-field-error {
+  font-size: 12px;
+  color: var(--bhls-red);
+  font-weight: 500;
+}
+
+/* 7. Data Tables */
+.bhls-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--bhls-border);
+  border-radius: var(--bhls-radius-md);
+}
+.bhls-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.bhls-table th {
+  background-color: var(--bhls-soft-teal);
+  color: var(--bhls-ink);
+  font-weight: 600;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--bhls-border);
+}
+.bhls-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--bhls-border);
+}
+.bhls-state-box {
+  padding: 18px;
+  text-align: center;
+  color: var(--bhls-muted);
+}
+
+/* 8. Status Pills (Text + Symbol + Colour — Never Colour Alone) */
+.bhls-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--bhls-radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--bhls-border);
+}
+.bhls-status-ok {
+  background-color: var(--bhls-soft-teal);
+  border-color: var(--bhls-teal);
+  color: var(--bhls-ink);
+}
+.bhls-status-alert {
+  background-color: var(--bhls-soft-red);
+  border-color: var(--bhls-red);
+  color: var(--bhls-red);
+}
+
+/* 9. Alert Banner */
+.bhls-alert {
+  padding: 10px 12px;
+  border-radius: var(--bhls-radius-sm);
+  border-left: 4px solid var(--bhls-teal);
+  background-color: var(--bhls-soft-teal);
+  color: var(--bhls-ink);
+  font-size: 13px;
+}
+.bhls-alert-error {
+  border-left-color: var(--bhls-red);
+  background-color: var(--bhls-soft-red);
+}
+
+/* 10. Dialog / Modal */
+.bhls-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 49, 58, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.bhls-dialog-backdrop.is-open {
+  display: flex;
+}
+.bhls-dialog {
+  width: 100%;
+  max-width: 560px;
+  background: var(--bhls-bg);
+  border: 1px solid var(--bhls-border);
+  border-radius: var(--bhls-radius-md);
+  padding: 16px;
+}
+
+/* Footer */
+.bhls-footer {
+  padding: 10px 14px;
+  border-top: 1px solid var(--bhls-border);
+  font-size: 11px;
+  color: var(--bhls-muted);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .bhls-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .bhls-btn {
+    width: 100%;
+  }
+}

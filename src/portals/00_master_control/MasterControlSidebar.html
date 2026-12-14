@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — 00 Master Control</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+    .mc-panel { display: none; }
+    .mc-panel.is-active { display: block; }
+    .mc-card-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .mc-portal-card { border: 1px solid var(--bhls-border); border-radius: 6px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header class="bhls-header" role="banner">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • 00 MASTER CONTROL</div>
+      </div>
+      <span id="mc-sec-badge" class="bhls-status bhls-status-ok">[OK] DENY-DEFAULT</span>
+    </div>
+    <div class="bhls-context-bar">
+      <span id="mc-user-label">User: Loading...</span>
+      <span id="mc-refresh-label">Last refresh: —</span>
+    </div>
+  </header>
+
+  <nav class="bhls-nav" aria-label="Master Control Sections">
+    <button type="button" class="bhls-nav-btn is-active" aria-current="page" data-panel="panel-dashboard">Dashboard</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-launcher">Launcher</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-users">Users</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-config">Config</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-audit">Audit &amp; CR</button>
+  </nav>
+
+  <main class="bhls-main">
+    <div id="mc-alert-box" role="status" aria-live="polite"></div>
+
+    <!-- 1. Dashboard & Health -->
+    <section id="panel-dashboard" class="mc-panel is-active">
+      <h1 class="bhls-page-title">System Governance Health</h1>
+      <p class="bhls-page-desc">Live governance posture &amp; workbook status</p>
+      <div class="bhls-kpi-grid" style="margin-top:10px;">
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Active Users</div><div class="bhls-kpi-value" id="kpi-active-users">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Logical Groups</div><div class="bhls-kpi-value" id="kpi-groups">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Pending CRs</div><div class="bhls-kpi-value" id="kpi-crs">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Failed Audits</div><div class="bhls-kpi-value" id="kpi-failed">—</div></article>
+      </div>
+      <div class="bhls-btn-row">
+        <button type="button" class="bhls-btn bhls-btn-primary" id="btn-refresh-health">REFRESH HEALTH</button>
+      </div>
+    </section>
+
+    <!-- 2. Central Portal Launcher -->
+    <section id="panel-launcher" class="mc-panel">
+      <h1 class="bhls-page-title">Enterprise Portal Launcher</h1>
+      <p class="bhls-page-desc">Permission-controlled portal access</p>
+      <div id="mc-launcher-list" class="mc-card-grid" style="margin-top:10px;">
+        <div class="bhls-state-box">Loading authorised portals...</div>
+      </div>
+    </section>
+
+    <!-- 3. User & Group Administration -->
+    <section id="panel-users" class="mc-panel">
+      <h1 class="bhls-page-title">Register User</h1>
+      <p class="bhls-page-desc">Assign Google account identity &amp; primary portal</p>
+      <form id="form-register-user" style="margin-top:10px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="usr-email">Google Email <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="usr-email" type="email" placeholder="user@example.com">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="usr-name">Display Name <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="usr-name" type="text" placeholder="Enter full name">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="usr-portal">Primary Portal <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="usr-portal">
+            <option value="">-- Select Primary Portal --</option>
+            <option value="PORTAL_00">00 — Master Control</option>
+            <option value="PORTAL_01">01 — Gate Entry</option>
+            <option value="PORTAL_02">02 — HR</option>
+            <option value="PORTAL_03">03 — Payroll</option>
+            <option value="PORTAL_04">04 — Store</option>
+            <option value="PORTAL_05">05 — Purchase</option>
+            <option value="PORTAL_06">06 — Operations</option>
+            <option value="PORTAL_07">07 — Safety</option>
+            <option value="PORTAL_08">08 — Reports &amp; MIS</option>
+            <option value="PORTAL_09">09 — Document Hub</option>
+          </select>
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-user">SAVE RECORD</button>
+          <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-reset-user">CANCEL / BACK</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4. Lookup & ID Configuration -->
+    <section id="panel-config" class="mc-panel">
+      <h1 class="bhls-page-title">Shared Lookup Entry</h1>
+      <p class="bhls-page-desc">Add controlled dropdown items to LOOKUP_MASTER</p>
+      <form id="form-lookup" style="margin-top:10px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="lkp-domain">Domain <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="lkp-domain" type="text" placeholder="e.g. UOM, PRIORITY">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="lkp-code">Code <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="lkp-code" type="text" placeholder="e.g. NOS">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="lkp-label">Display Label <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="lkp-label" type="text" placeholder="e.g. Numbers">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-lookup">SAVE RECORD</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 5. Audit & Change Requests -->
+    <section id="panel-audit" class="mc-panel">
+      <h1 class="bhls-page-title">Submit Change Request</h1>
+      <p class="bhls-page-desc">Controlled governance CR &amp; read-only audit feed</p>
+      <form id="form-cr" style="margin-top:10px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="cr-portal">Affected Portal <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="cr-portal" type="text" placeholder="PORTAL_00..09 or ALL">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="cr-base">Existing Baseline <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="cr-base" type="text" placeholder="Current approved rule">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="cr-prop">Proposed Change <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="cr-prop" type="text" placeholder="Requested change">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="cr-impact">Impact Assessment <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="cr-impact" type="text" placeholder="Tech / DB / Security impact">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="cr-rollback">Rollback Plan <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="cr-rollback" type="text" placeholder="Verified rollback steps">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-cr">SAVE RECORD</button>
+          <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-load-audit">LOAD AUDIT LOG</button>
+        </div>
+      </form>
+      <div class="bhls-table-wrap" style="margin-top:12px;">
+        <table class="bhls-table">
+          <thead><tr><th>Time</th><th>Actor</th><th>Entity</th><th>Action</th><th>Result</th></tr></thead>
+          <tbody id="mc-audit-tbody"><tr><td colspan="5" class="bhls-state-box">Click LOAD AUDIT LOG to view events.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertBox = document.getElementById('mc-alert-box');
+      function showAlert(msg, isError, corrId) {
+        var cls = isError ? 'bhls-alert bhls-alert-error' : 'bhls-alert';
+        var suffix = corrId ? ' (Ref: ' + BalsonsUI.escapeHtml(corrId) + ')' : '';
+        alertBox.innerHTML = '<div class="' + cls + '">' + BalsonsUI.escapeHtml(msg) + suffix + '</div>';
+      }
+
+      document.querySelectorAll('.bhls-nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.bhls-nav-btn').forEach(function (b) { b.classList.remove('is-active'); b.removeAttribute('aria-current'); });
+          document.querySelectorAll('.mc-panel').forEach(function (p) { p.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-current', 'page');
+          document.getElementById(btn.getAttribute('data-panel')).classList.add('is-active');
+        });
+      });
+
+      function refreshDashboard() {
+        BalsonsUI.submitAction({
+          serverFn: 'mcApi_getDashboardAndHealth',
+          payload: {},
+          requiredFields: [],
+          buttonEl: document.getElementById('btn-refresh-health'),
+          onSuccess: function (res) {
+            var d = res.data;
+            document.getElementById('mc-user-label').textContent = 'User: ' + d.user.displayName;
+            document.getElementById('mc-refresh-label').textContent = 'Last refresh: ' + d.refreshedAt;
+            document.getElementById('kpi-active-users').textContent = d.metrics.activeUsers;
+            document.getElementById('kpi-groups').textContent = d.metrics.logicalGroups;
+            document.getElementById('kpi-crs').textContent = d.metrics.pendingChangeRequests;
+            document.getElementById('kpi-failed').textContent = d.metrics.failedAuditEvents;
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      }
+
+      function loadLauncher() {
+        BalsonsUI.submitAction({
+          serverFn: 'mcApi_getLauncherPortals',
+          payload: {},
+          requiredFields: [],
+          onSuccess: function (res) {
+            var list = res.data || [];
+            var el = document.getElementById('mc-launcher-list');
+            if (!list.length) { el.innerHTML = '<div class="bhls-state-box">No portals registered.</div>'; return; }
+            el.innerHTML = list.map(function (p) {
+              var badge = p.authorized ? BalsonsUI.renderStatusBadgeHtml('AUTHORISED', 'OK') : BalsonsUI.renderStatusBadgeHtml('RESTRICTED', 'ALERT');
+              return '<div class="mc-portal-card"><div><strong>' + BalsonsUI.escapeHtml(p.portalCode) + '</strong><div class="bhls-page-desc">' + BalsonsUI.escapeHtml(p.portalName) + '</div></div><div>' + badge + '</div></div>';
+            }).join('');
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      }
+
+      document.getElementById('btn-refresh-health').addEventListener('click', refreshDashboard);
+      document.getElementById('btn-reset-user').addEventListener('click', function () { document.getElementById('form-register-user').reset(); });
+
+      document.getElementById('btn-save-user').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'mcApi_registerUser',
+          payload: {
+            GOOGLE_EMAIL: document.getElementById('usr-email').value,
+            DISPLAY_NAME: document.getElementById('usr-name').value,
+            PRIMARY_PORTAL: document.getElementById('usr-portal').value,
+            USER_STATUS: 'ACTIVE'
+          },
+          requiredFields: ['GOOGLE_EMAIL', 'DISPLAY_NAME', 'PRIMARY_PORTAL'],
+          buttonEl: document.getElementById('btn-save-user'),
+          onSuccess: function (res) {
+            showAlert('User created: ' + res.data.USER_ID, false, res.correlationId);
+            document.getElementById('form-register-user').reset();
+            refreshDashboard();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-lookup').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'mcApi_addLookupValue',
+          payload: {
+            DOMAIN: document.getElementById('lkp-domain').value,
+            CODE: document.getElementById('lkp-code').value,
+            LABEL: document.getElementById('lkp-label').value,
+            SORT_ORDER: 1
+          },
+          requiredFields: ['DOMAIN', 'CODE', 'LABEL'],
+          buttonEl: document.getElementById('btn-save-lookup'),
+          onSuccess: function (res) {
+            showAlert('Lookup added: ' + res.data.LOOKUP_ID, false, res.correlationId);
+            document.getElementById('form-lookup').reset();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-cr').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'mcApi_createChangeRequest',
+          payload: {
+            AFFECTED_PORTAL: document.getElementById('cr-portal').value,
+            EXISTING_BASELINE: document.getElementById('cr-base').value,
+            PROPOSED_CHANGE: document.getElementById('cr-prop').value,
+            IMPACT_ASSESSMENT: document.getElementById('cr-impact').value,
+            ROLLBACK_PLAN: document.getElementById('cr-rollback').value
+          },
+          requiredFields: ['AFFECTED_PORTAL', 'EXISTING_BASELINE', 'PROPOSED_CHANGE', 'IMPACT_ASSESSMENT', 'ROLLBACK_PLAN'],
+          buttonEl: document.getElementById('btn-save-cr'),
+          onSuccess: function (res) {
+            showAlert('Change Request logged: ' + res.data.CHANGE_ID, false, res.correlationId);
+            document.getElementById('form-cr').reset();
+            refreshDashboard();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-load-audit').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'mcApi_queryAuditLogs',
+          payload: { limit: 20 },
+          requiredFields: [],
+          buttonEl: document.getElementById('btn-load-audit'),
+          onSuccess: function (res) {
+            var rows = res.data || [];
+            var tbody = document.getElementById('mc-audit-tbody');
+            if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="bhls-state-box">No audit rows found.</td></tr>'; return; }
+            tbody.innerHTML = rows.map(function (r) {
+              var badge = BalsonsUI.renderStatusBadgeHtml(r.RESULT, r.RESULT === 'SUCCESS' ? 'OK' : 'ALERT');
+              return '<tr><td>' + BalsonsUI.escapeHtml(String(r.EVENT_TIME).slice(0, 16)) + '</td><td>' + BalsonsUI.escapeHtml(r.USER_ID) + '</td><td>' + BalsonsUI.escapeHtml(r.ENTITY_NAME) + '</td><td>' + BalsonsUI.escapeHtml(r.ACTION) + '</td><td>' + badge + '</td></tr>';
+            }).join('');
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      refreshDashboard();
+      loadLauncher();
+    })();
+  </script>
+</body>
+</html>

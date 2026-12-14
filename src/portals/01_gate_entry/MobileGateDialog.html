@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — Quick Mobile Gate Capture</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+    .mobile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .mobile-card { border: 1px solid var(--bhls-border); border-top: 3px solid var(--bhls-teal); border-radius: 6px; padding: 12px; }
+  </style>
+</head>
+<body>
+  <header class="bhls-header">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS GATE QUICK PANEL</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • JTRWF Gate Touch Interface</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] FAIL-CLOSED</span>
+    </div>
+  </header>
+
+  <main class="bhls-main">
+    <div id="mob-alert" role="status" aria-live="polite"></div>
+    <div class="mobile-grid">
+      <section class="mobile-card">
+        <h2 class="bhls-page-title" style="font-size:15px;">Quick Person / Visitor Exit</h2>
+        <div class="bhls-form-group" style="margin-top:8px;">
+          <label class="bhls-label" for="mob-exit-kind">Record Category <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="mob-exit-kind">
+            <option value="">-- Select Exit Type --</option>
+            <option value="PERSON">Employee / Contractor (BHLS-GEP-...)</option>
+            <option value="VISITOR">Visitor (BHLS-VIS-...)</option>
+            <option value="VEHICLE">Vehicle (BHLS-VEH-...)</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="mob-exit-id">Entry / Visitor / Vehicle ID <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="mob-exit-id" type="text" placeholder="Enter exact BHLS-* ID">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-mob-exit">RECORD EXIT NOW</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertEl = document.getElementById('mob-alert');
+      document.getElementById('btn-mob-exit').addEventListener('click', function () {
+        var kind = document.getElementById('mob-exit-kind').value;
+        var idVal = document.getElementById('mob-exit-id').value;
+        if (!kind) {
+          alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">Please select Record Category * before recording exit.</div>';
+          return;
+        }
+        var nowIso = new Date().toISOString();
+        var serverFn = 'geApi_recordPersonExit';
+        var payload = { ENTRY_ID: idVal, EXIT_TIME: nowIso };
+        if (kind === 'VISITOR') {
+          serverFn = 'geApi_recordVisitorExit';
+          payload = { VISITOR_ID: idVal, EXIT_TIME: nowIso };
+        } else if (kind === 'VEHICLE') {
+          serverFn = 'geApi_recordVehicleExit';
+          payload = { VEHICLE_ENTRY_ID: idVal, EXIT_TIME: nowIso };
+        }
+        BalsonsUI.submitAction({
+          serverFn: serverFn,
+          payload: payload,
+          requiredFields: kind === 'VISITOR' ? ['VISITOR_ID'] : (kind === 'VEHICLE' ? ['VEHICLE_ENTRY_ID'] : ['ENTRY_ID']),
+          buttonEl: document.getElementById('btn-mob-exit'),
+          onSuccess: function (res) {
+            alertEl.innerHTML = '<div class="bhls-alert">Exit recorded cleanly (' + BalsonsUI.escapeHtml(res.correlationId) + ')</div>';
+            document.getElementById('mob-exit-id').value = '';
+          },
+          onError: function (err) {
+            alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — 02 HR</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+    .hr-panel { display: none; }
+    .hr-panel.is-active { display: block; }
+  </style>
+</head>
+<body>
+  <header class="bhls-header" role="banner">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • 02 HR (RESTRICTED)</div>
+      </div>
+      <span class="bhls-status bhls-status-alert">[!] RESTRICTED PII</span>
+    </div>
+    <div class="bhls-context-bar">
+      <span id="hr-user-label">HR User: Loading...</span>
+      <span id="hr-refresh-label">Last refresh: —</span>
+    </div>
+  </header>
+
+  <nav class="bhls-nav" aria-label="HR Governance Sections">
+    <button type="button" class="bhls-nav-btn is-active" aria-current="page" data-panel="panel-overview">Overview</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-employees">Employees</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-contractors">Contractors</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-training">Docs &amp; Train.</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-separation">Separation</button>
+  </nav>
+
+  <main class="bhls-main">
+    <div id="hr-alert-box" role="status" aria-live="polite"></div>
+
+    <!-- 1. Overview -->
+    <section id="panel-overview" class="hr-panel is-active">
+      <h1 class="bhls-page-title">Workforce Governance Summary</h1>
+      <p class="bhls-page-desc">Immutable employee master &amp; contractor compliance</p>
+      <div class="bhls-kpi-grid" style="margin-top:10px;">
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Active Staff</div><div class="bhls-kpi-value" id="kpi-hr-active">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Separated Retained</div><div class="bhls-kpi-value" id="kpi-hr-sep">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Contractors</div><div class="bhls-kpi-value" id="kpi-hr-ctr">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Pending Requests</div><div class="bhls-kpi-value" id="kpi-hr-req">—</div></article>
+      </div>
+      <div class="bhls-btn-row" style="margin-top:10px;">
+        <button type="button" class="bhls-btn bhls-btn-primary" id="btn-refresh-hr">REFRESH SUMMARY</button>
+      </div>
+    </section>
+
+    <!-- 2. Onboard Employee -->
+    <section id="panel-employees" class="hr-panel">
+      <h1 class="bhls-page-title">Onboard Employee</h1>
+      <p class="bhls-page-desc">Generates immutable BHLS-EMP ID &amp; onboarding history row</p>
+      <form id="form-onboard" style="margin-top:10px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="emp-name">Legal Full Name <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="emp-name" type="text" placeholder="Enter legal full name">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="emp-type">Employment Type <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="emp-type">
+            <option value="">-- Select Employment Type --</option>
+            <option value="PERMANENT">Permanent</option>
+            <option value="FIXED_TERM">Fixed Term</option>
+            <option value="DAILY_WAGE">Daily Wage</option>
+            <option value="PROBATION">Probation</option>
+            <option value="TRAINEE">Trainee</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="emp-dept">Department ID <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="emp-dept" type="text" placeholder="e.g. BHLS-DEP-001">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="emp-desig">Designation ID <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="emp-desig" type="text" placeholder="e.g. BHLS-DSG-001">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="emp-doj">Date of Joining <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="emp-doj" type="date">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="emp-loc">Work Location <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="emp-loc" type="text" placeholder="e.g. JTRWF Khordha">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-onboard-emp">ONBOARD EMPLOYEE</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Register Contractor Firm -->
+    <section id="panel-contractors" class="hr-panel">
+      <h1 class="bhls-page-title">Register Contractor Agency</h1>
+      <form id="form-contractor" style="margin-top:10px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="ctr-name">Legal Firm Name <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="ctr-name" type="text" placeholder="Contractor company name">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="ctr-contact">Representative <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="ctr-contact" type="text" placeholder="Contact person">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="ctr-ref">Contract Reference <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="ctr-ref" type="text" placeholder="Contract PO / WO ref">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="ctr-from">Valid From <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="ctr-from" type="date">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="ctr-to">Valid To <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="ctr-to" type="date">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="ctr-status">Compliance Status <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="ctr-status">
+            <option value="">-- Select Compliance Status --</option>
+            <option value="ELIGIBLE">Eligible</option>
+            <option value="EXPIRED">Expired</option>
+            <option value="SUSPENDED">Suspended</option>
+            <option value="BLACKLISTED">Blacklisted</option>
+          </select>
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-ctr">SAVE CONTRACTOR</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4. Employee Document / Training -->
+    <section id="panel-training" class="hr-panel">
+      <h1 class="bhls-page-title">HR Document Link</h1>
+      <p class="bhls-page-desc">Verifies Drive File ID inside restricted BALSONS/02_HR/</p>
+      <form id="form-doc" style="margin-top:10px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="doc-emp">Employee ID <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="doc-emp" type="text" placeholder="e.g. BHLS-EMP-00001">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="doc-type">Document Type <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="doc-type">
+            <option value="">-- Select Document Type --</option>
+            <option value="ID_PROOF">ID Proof</option>
+            <option value="JOINING_FORM">Joining Form</option>
+            <option value="QUALIFICATION_CERT">Qualification Cert</option>
+            <option value="MEDICAL">Medical Fitness</option>
+            <option value="EXIT_LETTER">Exit Letter</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="doc-file-id">Google Drive File ID <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="doc-file-id" type="text" placeholder="Drive file ID">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-doc">LINK DOCUMENT</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 5. Non-Destructive Separation -->
+    <section id="panel-separation" class="hr-panel">
+      <h1 class="bhls-page-title">Employee Separation (No Delete)</h1>
+      <p class="bhls-page-desc">Updates status cleanly while retaining historical ID &amp; records forever</p>
+      <form id="form-sep" style="margin-top:10px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="sep-emp">Employee ID <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="sep-emp" type="text" placeholder="e.g. BHLS-EMP-00001">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="sep-status">Separation Status <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="sep-status">
+            <option value="">-- Select Separation Reason --</option>
+            <option value="RESIGNED">Resigned</option>
+            <option value="TERMINATED">Terminated</option>
+            <option value="RETIRED">Retired</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="sep-date">Separation Date <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="sep-date" type="date">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="sep-remarks">Remarks <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="sep-remarks" type="text" placeholder="Clearance / exit note">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-danger" id="btn-separate-emp">RECORD SEPARATION</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertBox = document.getElementById('hr-alert-box');
+      function showAlert(msg, isError, corrId) {
+        var cls = isError ? 'bhls-alert bhls-alert-error' : 'bhls-alert';
+        var suffix = corrId ? ' (Ref: ' + BalsonsUI.escapeHtml(corrId) + ')' : '';
+        alertBox.innerHTML = '<div class="' + cls + '">' + BalsonsUI.escapeHtml(msg) + suffix + '</div>';
+      }
+
+      document.querySelectorAll('.bhls-nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.bhls-nav-btn').forEach(function (b) { b.classList.remove('is-active'); b.removeAttribute('aria-current'); });
+          document.querySelectorAll('.hr-panel').forEach(function (p) { p.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-current', 'page');
+          document.getElementById(btn.getAttribute('data-panel')).classList.add('is-active');
+        });
+      });
+
+      function refreshHrSummary() {
+        BalsonsUI.submitAction({
+          serverFn: 'hrApi_getDashboardAndSummary',
+          payload: {},
+          requiredFields: [],
+          buttonEl: document.getElementById('btn-refresh-hr'),
+          onSuccess: function (res) {
+            var d = res.data;
+            document.getElementById('hr-user-label').textContent = 'HR User: ' + d.user.displayName;
+            document.getElementById('hr-refresh-label').textContent = 'Last refresh: ' + d.refreshedAt;
+            document.getElementById('kpi-hr-active').textContent = d.metrics.activeEmployees;
+            document.getElementById('kpi-hr-sep').textContent = d.metrics.separatedEmployees;
+            document.getElementById('kpi-hr-ctr').textContent = d.metrics.totalContractors;
+            document.getElementById('kpi-hr-req').textContent = d.metrics.pendingHrRequests;
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      }
+
+      document.getElementById('btn-refresh-hr').addEventListener('click', refreshHrSummary);
+
+      document.getElementById('btn-onboard-emp').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'hrApi_onboardEmployee',
+          payload: {
+            EMPLOYEE_NAME: document.getElementById('emp-name').value,
+            EMPLOYMENT_TYPE: document.getElementById('emp-type').value,
+            DEPARTMENT_ID: document.getElementById('emp-dept').value,
+            DESIGNATION_ID: document.getElementById('emp-desig').value,
+            DATE_OF_JOINING: document.getElementById('emp-doj').value,
+            EMPLOYMENT_STATUS: 'ACTIVE',
+            WORK_LOCATION: document.getElementById('emp-loc').value
+          },
+          requiredFields: ['EMPLOYEE_NAME', 'EMPLOYMENT_TYPE', 'DEPARTMENT_ID', 'DESIGNATION_ID', 'DATE_OF_JOINING', 'WORK_LOCATION'],
+          buttonEl: document.getElementById('btn-onboard-emp'),
+          onSuccess: function (res) {
+            showAlert('Onboarded: ' + res.data.EMPLOYEE_ID, false, res.correlationId);
+            document.getElementById('form-onboard').reset();
+            refreshHrSummary();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-ctr').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'hrApi_registerContractor',
+          payload: {
+            CONTRACTOR_NAME: document.getElementById('ctr-name').value,
+            CONTACT_PERSON: document.getElementById('ctr-contact').value,
+            CONTRACT_REF: document.getElementById('ctr-ref').value,
+            VALID_FROM: document.getElementById('ctr-from').value,
+            VALID_TO: document.getElementById('ctr-to').value,
+            COMPLIANCE_STATUS: document.getElementById('ctr-status').value
+          },
+          requiredFields: ['CONTRACTOR_NAME', 'CONTACT_PERSON', 'CONTRACT_REF', 'VALID_FROM', 'VALID_TO', 'COMPLIANCE_STATUS'],
+          buttonEl: document.getElementById('btn-save-ctr'),
+          onSuccess: function (res) {
+            showAlert('Contractor registered: ' + res.data.CONTRACTOR_ID, false, res.correlationId);
+            document.getElementById('form-contractor').reset();
+            refreshHrSummary();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-doc').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'hrApi_addEmployeeDocument',
+          payload: {
+            EMPLOYEE_ID: document.getElementById('doc-emp').value,
+            DOC_TYPE: document.getElementById('doc-type').value,
+            DRIVE_FILE_ID: document.getElementById('doc-file-id').value
+          },
+          requiredFields: ['EMPLOYEE_ID', 'DOC_TYPE', 'DRIVE_FILE_ID'],
+          buttonEl: document.getElementById('btn-save-doc'),
+          onSuccess: function (res) {
+            showAlert('Document linked: ' + res.data.EMP_DOC_ID, false, res.correlationId);
+            document.getElementById('form-doc').reset();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-separate-emp').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'hrApi_separateEmployee',
+          payload: {
+            EMPLOYEE_ID: document.getElementById('sep-emp').value,
+            EMPLOYMENT_STATUS: document.getElementById('sep-status').value,
+            SEPARATION_DATE: document.getElementById('sep-date').value,
+            REMARKS: document.getElementById('sep-remarks').value
+          },
+          requiredFields: ['EMPLOYEE_ID', 'EMPLOYMENT_STATUS', 'SEPARATION_DATE', 'REMARKS'],
+          buttonEl: document.getElementById('btn-separate-emp'),
+          onSuccess: function (res) {
+            showAlert('Separation recorded cleanly for ' + res.data.EMPLOYEE_ID, false, res.correlationId);
+            document.getElementById('form-sep').reset();
+            refreshHrSummary();
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      refreshHrSummary();
+    })();
+  </script>
+</body>
+</html>

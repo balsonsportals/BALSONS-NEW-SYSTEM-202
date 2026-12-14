@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS Enterprise Portal Launcher</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+    .launcher-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+    .launcher-tile { border: 1px solid var(--bhls-border); border-top: 3px solid var(--bhls-teal); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .launcher-tile.is-locked { border-top-color: var(--bhls-border); opacity: 0.78; }
+  </style>
+</head>
+<body>
+  <header class="bhls-header">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS ENTERPRISE PORTAL LAUNCHER</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • Operational Management Platform</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] PERMISSION-CONTROLLED</span>
+    </div>
+  </header>
+
+  <main class="bhls-main">
+    <div id="launcher-alert"></div>
+    <div id="launcher-grid" class="launcher-grid">
+      <div class="bhls-state-box">Verifying authorised portals...</div>
+    </div>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      BalsonsUI.submitAction({
+        serverFn: 'mcApi_getLauncherPortals',
+        payload: {},
+        requiredFields: [],
+        onSuccess: function (res) {
+          var portals = res.data || [];
+          var grid = document.getElementById('launcher-grid');
+          grid.innerHTML = portals.map(function (p) {
+            var cls = p.authorized ? 'launcher-tile' : 'launcher-tile is-locked';
+            var badge = p.authorized ? BalsonsUI.renderStatusBadgeHtml('AUTHORISED', 'OK') : BalsonsUI.renderStatusBadgeHtml('UNAUTHORISED', 'ALERT');
+            var actionHtml = (p.authorized && p.spreadsheetUrl)
+              ? '<a class="bhls-btn bhls-btn-primary" style="text-decoration:none;" target="_blank" rel="noopener" href="' + BalsonsUI.escapeHtml(p.spreadsheetUrl) + '">OPEN WORKBOOK</a>'
+              : '<span class="bhls-page-desc">Access denied or workbook URL unconfigured</span>';
+            return '<article class="' + cls + '"><div><strong>' + BalsonsUI.escapeHtml(p.portalCode) + '</strong><div class="bhls-page-desc">' + BalsonsUI.escapeHtml(p.portalName) + ' (' + BalsonsUI.escapeHtml(p.portalStatus) + ')</div></div><div>' + badge + '</div><div>' + actionHtml + '</div></article>';
+          }).join('');
+        },
+        onError: function (err) {
+          document.getElementById('launcher-alert').innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

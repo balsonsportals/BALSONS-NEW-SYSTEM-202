@@ -1,0 +1,17 @@
+# Google Apps Script clasp & environment secrets (NEVER commit live Script IDs or tokens)
+.clasp.json
+**/.clasp.json
+.clasprc.json
+**/.clasprc.json
+*.env
+.env.*
+
+# Generated Google Apps Script deploy bundles (rebuilt by scripts/build-clasp-bundles.js)
+dist/
+build/
+
+# Node / OS / Editor scratch artifacts
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
