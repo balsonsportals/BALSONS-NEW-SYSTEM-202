@@ -13,8 +13,7 @@
 
 ### 1.1 Runtime & Scope Compliance (`appsscript.json`)
 - **Runtime:** Apps Script `V8`, timezone `Asia/Kolkata`, logging `STACKDRIVER`.
-- **Least-Privilege Scopes:** Only `spreadsheets.currentonly`, `script.container.ui`, and `userinfo.email` — zero `/auth/drive` permission scopes.
-- **Note on Cross-Workbook `openById` in `Code.gs`:** `geGetWorkbooks_()` opens `00_MASTER_CONTROL` by ID (`ScriptProperties.MASTER_CONTROL_ID`). During live QA `clasp` testing (`LIVE-GE-01`), verify whether Apps Script prompts or requires `https://www.googleapis.com/auth/spreadsheets` when `DatabaseService.openWorkbook(mcId)` accesses the separate `00_MASTER_CONTROL` workbook under `spreadsheets.currentonly`; if Google Apps Script rejects cross-file `openById` under `currentonly`, file a formal Change Request in `00.CHANGE_REGISTER` to scope-promote specifically to `spreadsheets` before Prod `G8`.
+- **Least-Privilege Scopes:** Only `spreadsheets` (required by `geGetWorkbooks_()` to call `SpreadsheetApp.openById(MASTER_CONTROL_ID)` alongside active workbook operations), `script.container.ui`, and `userinfo.email` — zero `/auth/drive` ACL mutation scopes.
 
 ### 1.2 Implemented Portal 01 Files
 | Artifact | Purpose | Key Exports / Controls |

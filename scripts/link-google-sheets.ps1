@@ -59,16 +59,23 @@ foreach ($p in $portals) {
   Push-Location $bundleDir
   try {
     if ($Action -eq 'CreateAndPush') {
-      Write-Host "Creating Google Sheet + bound Apps Script project '$($p.Title)'..." -ForegroundColor Cyan
-      & clasp create --type sheets --title $p.Title --rootDir .
-      if ($LASTEXITCODE -ne 0) { throw "clasp create failed for $($p.Key)" }
+      if (Test-Path (Join-Path $bundleDir '.clasp.json')) {
+        Write-Host "$($p.Key) already has .clasp.json; pushing to existing project instead of duplicating Sheet..." -ForegroundColor Yellow
+      } else {
+        Write-Host "Creating Google Sheet + bound Apps Script project '$($p.Title)'..." -ForegroundColor Cyan
+        $savedManifest = Get-Content (Join-Path $bundleDir 'appsscript.json') -Raw
+        & clasp create --type sheets --title $p.Title --rootDir .
+        if ($LASTEXITCODE -ne 0) { throw "clasp create failed for $($p.Key)" }
+        # Restore exact BALSONS least-privilege appsscript.json without UTF-8 BOM
+        [System.IO.File]::WriteAllText((Join-Path $bundleDir 'appsscript.json'), $savedManifest, [System.Text.UTF8Encoding]::new($false))
+      }
     } elseif ($Action -eq 'LinkAndPush') {
       if (-not $p.ScriptId) {
         Write-Host "Skipping $($p.Key): no ScriptId provided." -ForegroundColor Yellow
         continue
       }
       $claspJson = @{ scriptId = $p.ScriptId; rootDir = '.' } | ConvertTo-Json
-      Set-Content -Path (Join-Path $bundleDir '.clasp.json') -Value $claspJson -Encoding UTF8
+      [System.IO.File]::WriteAllText((Join-Path $bundleDir '.clasp.json'), $claspJson, [System.Text.UTF8Encoding]::new($false))
       Write-Host "Linked $($p.Key) -> scriptId=$($p.ScriptId)" -ForegroundColor Cyan
     }
 

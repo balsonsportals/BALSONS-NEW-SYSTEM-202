@@ -13,7 +13,7 @@
 
 ### 1.1 Runtime Stack & Manifest (`appsscript.json`)
 - **Runtime:** Google Apps Script `V8`, timezone `Asia/Kolkata`, logging `STACKDRIVER`.
-- **OAuth Scopes Declared:** `spreadsheets.currentonly`, `script.container.ui`, `userinfo.email`. Zero `/auth/drive` ACL mutation scopes declared (`AUTO_DRIVE_PERMISSIONS = OFF`). *(If BALSONS enables live Drive ID verification in `addEmployeeDocument` or `openById` cross-workbook access under `hrGetWorkbooks_()` during live `LIVE-HR-01` QA verification, raise a formal Change Request to evaluate adding strictly scoped `spreadsheets` / read-only `drive.readonly` scopes before `G8`).*
+- **OAuth Scopes Declared:** `spreadsheets` (required by `hrGetWorkbooks_()` to call `SpreadsheetApp.openById(MASTER_CONTROL_ID)` alongside active `02_HR` operations), `script.container.ui`, and `userinfo.email`. Zero `/auth/drive` ACL mutation scopes declared (`AUTO_DRIVE_PERMISSIONS = OFF`). *(If BALSONS enables live Drive ID verification in `addEmployeeDocument` during `LIVE-HR-04`, evaluate strictly scoped read-only `drive.readonly` via Change Request before `G8`.)*
 
 ### 1.2 Source Files Implemented
 | Artifact | Responsibility | Key Exports / Controls |

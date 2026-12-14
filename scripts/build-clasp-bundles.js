@@ -107,8 +107,21 @@ function setupPortalWorkbook() {
 }
 
 function cleanDir(dirPath) {
+  // Preserve linked .clasp.json files inside dist/<portal>/ across clean rebuilds
+  const preservedClasp = {};
+  for (const p of PORTALS) {
+    const claspFile = path.join(dirPath, p.key, '.clasp.json');
+    if (fs.existsSync(claspFile)) {
+      preservedClasp[p.key] = fs.readFileSync(claspFile, 'utf8');
+    }
+  }
   fs.rmSync(dirPath, { recursive: true, force: true });
   fs.mkdirSync(dirPath, { recursive: true });
+  for (const [key, raw] of Object.entries(preservedClasp)) {
+    const pDir = path.join(dirPath, key);
+    fs.mkdirSync(pDir, { recursive: true });
+    fs.writeFileSync(path.join(pDir, '.clasp.json'), raw, 'utf8');
+  }
 }
 
 function buildBundles() {
