@@ -31,7 +31,16 @@ function geGetWorkbooks_() {
   var gateWb = DatabaseService.openWorkbook();
   var mcId = ConfigService.getWorkbookId('00_MASTER_CONTROL');
   var mcWb = DatabaseService.openWorkbook(mcId);
-  return { mcWb: mcWb, gateWb: gateWb };
+  var hrId = ConfigService.getScriptProperty('WB_02_HR_ID', '');
+  var safId = ConfigService.getScriptProperty('WB_07_SAFETY_ID', '');
+  var purId = ConfigService.getScriptProperty('WB_05_PURCHASE_ID', '');
+  return {
+    mcWb: mcWb,
+    gateWb: gateWb,
+    hrWb: hrId ? DatabaseService.openWorkbook(hrId) : null,
+    safetyWb: safId ? DatabaseService.openWorkbook(safId) : null,
+    purWb: purId ? DatabaseService.openWorkbook(purId) : null
+  };
 }
 
 function geApi_getDashboardAndMuster() {
@@ -44,7 +53,7 @@ function geApi_getDashboardAndMuster() {
 function geApi_recordPersonEntry(payload) {
   return ErrorService.executeSafely(function () {
     var wbs = geGetWorkbooks_();
-    return GateEntryService.recordPersonEntry(wbs.mcWb, wbs.gateWb, {}, payload || {});
+    return GateEntryService.recordPersonEntry(wbs.mcWb, wbs.gateWb, {}, payload || {}, { hrWb: wbs.hrWb });
   });
 }
 
@@ -101,7 +110,7 @@ function geApi_flagOverdueGatePasses(payload) {
 function geApi_recordMaterialInward(payload) {
   return ErrorService.executeSafely(function () {
     var wbs = geGetWorkbooks_();
-    return GateEntryService.recordMaterialInward(wbs.mcWb, wbs.gateWb, {}, payload || {});
+    return GateEntryService.recordMaterialInward(wbs.mcWb, wbs.gateWb, {}, payload || {}, { purWb: wbs.purWb });
   });
 }
 
@@ -152,5 +161,13 @@ function geApi_syncContractorEligibility(payload) {
   return ErrorService.executeSafely(function () {
     var wbs = geGetWorkbooks_();
     return GateEntryService.syncContractorEligibility(wbs.mcWb, wbs.gateWb, {}, payload || {});
+  });
+}
+
+function geApi_syncContractorsLive(payload) {
+  return ErrorService.executeSafely(function () {
+    var wbs = geGetWorkbooks_();
+    var p = payload || {};
+    return GateEntryService.syncContractorsFromSources(wbs.mcWb, wbs.gateWb, {}, wbs.hrWb, wbs.safetyWb, p.asOfDateYmd);
   });
 }

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — Payroll Approver Console</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+  </style>
+</head>
+<body>
+  <header class="bhls-header">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS PAYROLL APPROVER CONSOLE</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • Dual-Control Sign-Off (BHLS-APR-00006)</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] NO SELF-APPROVAL</span>
+    </div>
+  </header>
+
+  <main class="bhls-main">
+    <div id="app-alert" role="status" aria-live="polite"></div>
+    <form id="form-pay-decide">
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="dec-ppd">Pay Period ID <span class="bhls-required-star">*</span></label>
+        <input class="bhls-input" id="dec-ppd" type="text" placeholder="e.g. BHLS-PPD-26-0001">
+      </div>
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="dec-choice">Decision <span class="bhls-required-star">*</span></label>
+        <select class="bhls-select" id="dec-choice">
+          <option value="">-- Select Decision --</option>
+          <option value="APPROVED">Approve Payroll Period</option>
+          <option value="RETURNED">Return for Revision</option>
+        </select>
+      </div>
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="dec-reason">Remarks / Return Reason</label>
+        <input class="bhls-input" id="dec-reason" type="text" placeholder="Mandatory if returning for revision">
+      </div>
+      <div class="bhls-btn-row">
+        <button type="button" class="bhls-btn bhls-btn-primary" id="btn-dec-period">SUBMIT DECISION</button>
+        <button type="button" class="bhls-btn bhls-btn-danger" id="btn-close-period">LOCK &amp; CLOSE PERIOD</button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertEl = document.getElementById('app-alert');
+      document.getElementById('btn-dec-period').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'payApi_decidePayrollPeriod',
+          payload: {
+            PAY_PERIOD_ID: document.getElementById('dec-ppd').value,
+            DECISION: document.getElementById('dec-choice').value,
+            REASON: document.getElementById('dec-reason').value
+          },
+          requiredFields: ['PAY_PERIOD_ID', 'DECISION'],
+          buttonEl: document.getElementById('btn-dec-period'),
+          onSuccess: function (res) {
+            alertEl.innerHTML = '<div class="bhls-alert">Period decision saved: ' + BalsonsUI.escapeHtml(res.data.PERIOD_STATUS) + '</div>';
+          },
+          onError: function (err) {
+            alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>';
+          }
+        });
+      });
+
+      document.getElementById('btn-close-period').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'payApi_closePayPeriod',
+          payload: { PAY_PERIOD_ID: document.getElementById('dec-ppd').value },
+          requiredFields: ['PAY_PERIOD_ID'],
+          buttonEl: document.getElementById('btn-close-period'),
+          onSuccess: function (res) {
+            alertEl.innerHTML = '<div class="bhls-alert">Period locked CLOSED: ' + BalsonsUI.escapeHtml(res.data.PAY_PERIOD_ID) + '</div>';
+          },
+          onError: function (err) {
+            alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

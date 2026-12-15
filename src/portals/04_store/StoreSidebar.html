@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — 04 Store</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+    .st-panel { display: none; }
+    .st-panel.is-active { display: block; }
+  </style>
+</head>
+<body>
+  <header class="bhls-header" role="banner">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • 04 STORE</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] ZERO NEGATIVE STOCK</span>
+    </div>
+    <div class="bhls-context-bar">
+      <span id="st-user-label">Store User: Loading...</span>
+      <span id="st-refresh-label">Last refresh: —</span>
+    </div>
+  </header>
+
+  <nav class="bhls-nav" aria-label="Store Workbench">
+    <button type="button" class="bhls-nav-btn is-active" aria-current="page" data-panel="panel-overview">Overview</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-masters">Catalog &amp; Open</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-txns">Receipts &amp; Issues</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-tools">Tools Custody</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-recon">Recon &amp; Search</button>
+  </nav>
+
+  <main class="bhls-main">
+    <div id="st-alert-box" role="status" aria-live="polite"></div>
+
+    <!-- 1. Overview -->
+    <section id="panel-overview" class="st-panel is-active">
+      <h1 class="bhls-page-title">Store Inventory &amp; Tools Summary</h1>
+      <p class="bhls-page-desc">Derived ledger balance • Strict Purchase ≠ Store isolation</p>
+      <div class="bhls-kpi-grid" style="margin-top:10px;">
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Active Items</div><div class="bhls-kpi-value" id="kpi-st-items">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Low Stock Alerts</div><div class="bhls-kpi-value" id="kpi-st-low">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Tools Out</div><div class="bhls-kpi-value" id="kpi-st-tools">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Pending Adj.</div><div class="bhls-kpi-value" id="kpi-st-adj">—</div></article>
+      </div>
+      <div class="bhls-btn-row" style="margin-top:10px;">
+        <button type="button" class="bhls-btn bhls-btn-primary" id="btn-refresh-st">REFRESH SUMMARY</button>
+      </div>
+    </section>
+
+    <!-- 2. Masters & Opening Stock -->
+    <section id="panel-masters" class="st-panel">
+      <h2 class="bhls-page-title">Category &amp; Item Master (OMD-007)</h2>
+      <form id="form-cat">
+        <div class="bhls-form-group"><label class="bhls-label" for="cat-code">Approved Category Code <span class="bhls-required-star">*</span></label><input class="bhls-input" id="cat-code" type="text" placeholder="Preserved legacy code"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="cat-name">Category Name <span class="bhls-required-star">*</span></label><input class="bhls-input" id="cat-name" type="text"></div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="cat-class">Asset Class <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="cat-class">
+            <option value="">-- Select Class --</option>
+            <option value="CONSUMABLE">Consumable</option>
+            <option value="SPARE_PART">Spare Part</option>
+            <option value="PPE">PPE</option>
+            <option value="TOOL">Tool</option>
+            <option value="HARDWARE">Hardware</option>
+          </select>
+        </div>
+        <div class="bhls-form-group"><label class="bhls-label" for="tl-insp-by">Inspector Name / ID (On Return)</label><input class="bhls-input" id="tl-insp-by" type="text" placeholder="BHLS-USR-00003"></div>
+        <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-cat">SAVE CATEGORY</button></div>
+      </form>
+
+      <hr style="margin:12px 0;border:0;border-top:1px solid var(--bhls-border);">
+      <form id="form-item">
+        <div class="bhls-form-group"><label class="bhls-label" for="itm-code">Approved Item Code <span class="bhls-required-star">*</span></label><input class="bhls-input" id="itm-code" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="itm-name">Item Name <span class="bhls-required-star">*</span></label><input class="bhls-input" id="itm-name" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="itm-cat">Category ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="itm-cat" type="text" placeholder="BHLS-CAT-0001"></div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="itm-uom">Unit of Measure <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="itm-uom">
+            <option value="">-- Select UOM --</option>
+            <option value="NOS">NOS</option>
+            <option value="KG">KG</option>
+            <option value="MTR">MTR</option>
+            <option value="LTR">LTR</option>
+            <option value="SET">SET</option>
+            <option value="PAIR">PAIR</option>
+          </select>
+        </div>
+        <div class="bhls-form-group"><label class="bhls-label" for="itm-reorder">Reorder Level</label><input class="bhls-input" id="itm-reorder" type="number" step="0.01" placeholder="0"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="tl-insp-by">Inspector Name / ID (On Return)</label><input class="bhls-input" id="tl-insp-by" type="text" placeholder="BHLS-USR-00003"></div>
+        <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-item">REGISTER ITEM</button></div>
+      </form>
+    </section>
+
+    <!-- 3. Stock Receipts, Issues & Returns -->
+    <section id="panel-txns" class="st-panel">
+      <h2 class="bhls-page-title">Stock Movement Entry</h2>
+      <form id="form-stock-txn">
+        <div class="bhls-form-group"><label class="bhls-label" for="txn-item">Item ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="txn-item" type="text" placeholder="BHLS-ITM-00001"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="txn-loc">Location ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="txn-loc" type="text" placeholder="BHLS-LOC-0001"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="txn-qty">Quantity <span class="bhls-required-star">*</span></label><input class="bhls-input" id="txn-qty" type="number" step="0.01"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="txn-uom">Unit of Measure <span class="bhls-required-star">*</span></label><input class="bhls-input" id="txn-uom" type="text" placeholder="NOS"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="txn-challan">Challan / Bill No (Receipt)</label><input class="bhls-input" id="txn-challan" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="txn-emp">Employee ID (Issue — INT-004)</label><input class="bhls-input" id="txn-emp" type="text" placeholder="BHLS-EMP-00001"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="tl-insp-by">Inspector Name / ID (On Return)</label><input class="bhls-input" id="tl-insp-by" type="text" placeholder="BHLS-USR-00003"></div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-stock-receipt">RECORD RECEIPT</button>
+          <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-stock-issue">ISSUE STOCK</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4. Tool Custody & Return Inspection -->
+    <section id="panel-tools" class="st-panel">
+      <h2 class="bhls-page-title">Tool Custody &amp; Return</h2>
+      <form id="form-tool-txn">
+        <div class="bhls-form-group"><label class="bhls-label" for="tl-id">Tool ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="tl-id" type="text" placeholder="BHLS-TOL-00001"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="tl-emp">Employee ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="tl-emp" type="text" placeholder="BHLS-EMP-00001"></div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="tl-cond">Return Condition (On Return)</label>
+          <select class="bhls-select" id="tl-cond">
+            <option value="">-- Select Return Condition --</option>
+            <option value="GOOD">Good</option>
+            <option value="MINOR_WEAR">Minor Wear</option>
+            <option value="DAMAGED">Damaged</option>
+            <option value="MISSING_PARTS">Missing Parts</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="tl-insp">Inspection Status (On Return)</label>
+          <select class="bhls-select" id="tl-insp">
+            <option value="">-- Select Inspection Status --</option>
+            <option value="PASSED">Passed</option>
+            <option value="PENDING">Pending Inspection</option>
+            <option value="FAILED_REPAIR">Failed — Repair Required</option>
+          </select>
+        </div>
+        <div class="bhls-form-group"><label class="bhls-label" for="tl-insp-by">Inspector Name / ID (On Return)</label><input class="bhls-input" id="tl-insp-by" type="text" placeholder="BHLS-USR-00003"></div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-tool-issue">ISSUE TOOL</button>
+          <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-tool-return">RETURN &amp; INSPECT</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 5. Reconciliation & Search -->
+    <section id="panel-recon" class="st-panel">
+      <h2 class="bhls-page-title">Physical Count &amp; Search</h2>
+      <form id="form-recon">
+        <div class="bhls-form-group"><label class="bhls-label" for="rc-item">Item ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="rc-item" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="rc-loc">Location ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="rc-loc" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="rc-qty">Physical Count Qty <span class="bhls-required-star">*</span></label><input class="bhls-input" id="rc-qty" type="number" step="0.01"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="tl-insp-by">Inspector Name / ID (On Return)</label><input class="bhls-input" id="tl-insp-by" type="text" placeholder="BHLS-USR-00003"></div>
+        <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-record-recon">RECORD COUNT</button></div>
+      </form>
+      <hr style="margin:12px 0;border:0;border-top:1px solid var(--bhls-border);">
+      <div class="bhls-form-group"><label class="bhls-label" for="st-search-q">Search Item Code / Tool ID</label><input class="bhls-input" id="st-search-q" type="text" placeholder="Search keyword"></div>
+      <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-secondary" id="btn-st-search">SEARCH STORE</button></div>
+      <div id="st-search-res" class="bhls-page-desc" style="margin-top:8px;"></div>
+    </section>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var navBtns = document.querySelectorAll('.bhls-nav-btn');
+      var panels = document.querySelectorAll('.st-panel');
+      var alertEl = document.getElementById('st-alert-box');
+
+      function showAlert(msg, isErr, corrId) {
+        var cls = isErr ? 'bhls-alert bhls-alert-error' : 'bhls-alert';
+        alertEl.innerHTML = '<div class="' + cls + '">' + BalsonsUI.escapeHtml(msg) +
+          (corrId ? ' <small>(Ref: ' + BalsonsUI.escapeHtml(corrId) + ')</small>' : '') + '</div>';
+      }
+
+      navBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          navBtns.forEach(function (b) { b.classList.remove('is-active'); b.removeAttribute('aria-current'); });
+          panels.forEach(function (p) { p.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-current', 'page');
+          document.getElementById(btn.getAttribute('data-panel')).classList.add('is-active');
+        });
+      });
+
+      function refreshStoreSummary() {
+        BalsonsUI.submitAction({
+          serverFn: 'storeApi_getStoreSummary',
+          payload: {},
+          requiredFields: [],
+          buttonEl: document.getElementById('btn-refresh-st'),
+          onSuccess: function (res) {
+            var d = res.data;
+            document.getElementById('st-user-label').textContent = 'Store User: ' + d.user.displayName;
+            document.getElementById('st-refresh-label').textContent = 'Last refresh: ' + d.refreshedAt;
+            document.getElementById('kpi-st-items').textContent = d.metrics.activeItems;
+            document.getElementById('kpi-st-low').textContent = d.metrics.lowStockItems;
+            document.getElementById('kpi-st-tools').textContent = d.metrics.toolsIssuedOrAllocated;
+            document.getElementById('kpi-st-adj').textContent = d.metrics.pendingAdjustments;
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      }
+
+      document.getElementById('btn-refresh-st').addEventListener('click', refreshStoreSummary);
+
+      document.getElementById('btn-save-cat').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'storeApi_createCategory',
+          payload: {
+            CATEGORY_CODE: document.getElementById('cat-code').value,
+            CATEGORY_NAME: document.getElementById('cat-name').value,
+            ASSET_CLASS: document.getElementById('cat-class').value,
+            ACTIVE: true
+          },
+          requiredFields: ['CATEGORY_CODE', 'CATEGORY_NAME', 'ASSET_CLASS'],
+          buttonEl: document.getElementById('btn-save-cat'),
+          onSuccess: function (res) { showAlert('Category saved: ' + res.data.CATEGORY_ID, false, res.correlationId); document.getElementById('form-cat').reset(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-item').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'storeApi_createItem',
+          payload: {
+            ITEM_CODE: document.getElementById('itm-code').value,
+            ITEM_NAME: document.getElementById('itm-name').value,
+            CATEGORY_ID: document.getElementById('itm-cat').value,
+            UNIT_OF_MEASURE: document.getElementById('itm-uom').value,
+            REORDER_LEVEL: document.getElementById('itm-reorder').value || 0,
+            ACTIVE_STATUS: true
+          },
+          requiredFields: ['ITEM_CODE', 'ITEM_NAME', 'CATEGORY_ID', 'UNIT_OF_MEASURE'],
+          buttonEl: document.getElementById('btn-save-item'),
+          onSuccess: function (res) { showAlert('Item registered: ' + res.data.ITEM_ID, false, res.correlationId); document.getElementById('form-item').reset(); refreshStoreSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-stock-receipt').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'storeApi_recordStockReceipt',
+          payload: {
+            ITEM_ID: document.getElementById('txn-item').value,
+            LOCATION_ID: document.getElementById('txn-loc').value,
+            QUANTITY: document.getElementById('txn-qty').value,
+            UNIT_OF_MEASURE: document.getElementById('txn-uom').value,
+            CHALLAN_NO: document.getElementById('txn-challan').value,
+            RECEIPT_DATE: new Date().toISOString()
+          },
+          requiredFields: ['ITEM_ID', 'LOCATION_ID', 'QUANTITY', 'UNIT_OF_MEASURE', 'CHALLAN_NO'],
+          buttonEl: document.getElementById('btn-stock-receipt'),
+          onSuccess: function (res) { showAlert('Receipt logged: ' + res.data.RECEIPT_ID, false, res.correlationId); refreshStoreSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-stock-issue').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'storeApi_recordStockIssue',
+          payload: {
+            ITEM_ID: document.getElementById('txn-item').value,
+            LOCATION_ID: document.getElementById('txn-loc').value,
+            QUANTITY: document.getElementById('txn-qty').value,
+            UNIT_OF_MEASURE: document.getElementById('txn-uom').value,
+            ISSUE_TO: document.getElementById('txn-emp').value,
+            ISSUE_DATE: new Date().toISOString()
+          },
+          requiredFields: ['ITEM_ID', 'LOCATION_ID', 'QUANTITY', 'UNIT_OF_MEASURE', 'ISSUE_TO'],
+          buttonEl: document.getElementById('btn-stock-issue'),
+          onSuccess: function (res) { showAlert('Stock issued: ' + res.data.ISSUE_ID, false, res.correlationId); refreshStoreSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-tool-issue').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'storeApi_issueTool',
+          payload: {
+            TOOL_ID: document.getElementById('tl-id').value,
+            EMPLOYEE_ID: document.getElementById('tl-emp').value,
+            TXN_TIME: new Date().toISOString()
+          },
+          requiredFields: ['TOOL_ID', 'EMPLOYEE_ID'],
+          buttonEl: document.getElementById('btn-tool-issue'),
+          onSuccess: function (res) { showAlert('Tool issued: ' + res.data.TOOL_TXN_ID, false, res.correlationId); refreshStoreSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-tool-return').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'storeApi_returnTool',
+          payload: {
+            TOOL_ID: document.getElementById('tl-id').value,
+            EMPLOYEE_ID: document.getElementById('tl-emp').value,
+            TXN_TIME: new Date().toISOString(),
+            RETURN_CONDITION: document.getElementById('tl-cond').value,
+            INSPECTION_STATUS: document.getElementById('tl-insp').value,
+            INSPECTED_BY: document.getElementById('tl-insp-by').value
+          },
+          requiredFields: ['TOOL_ID', 'EMPLOYEE_ID', 'RETURN_CONDITION', 'INSPECTION_STATUS', 'INSPECTED_BY'],
+          buttonEl: document.getElementById('btn-tool-return'),
+          onSuccess: function (res) { showAlert('Tool returned (' + res.data.toolStatus + ')', false, res.correlationId); refreshStoreSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-record-recon').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'storeApi_recordStockReconciliation',
+          payload: {
+            RECON_DATE: new Date().toISOString().slice(0, 10),
+            ITEM_ID: document.getElementById('rc-item').value,
+            LOCATION_ID: document.getElementById('rc-loc').value,
+            PHYSICAL_COUNT_QTY: document.getElementById('rc-qty').value
+          },
+          requiredFields: ['ITEM_ID', 'LOCATION_ID', 'PHYSICAL_COUNT_QTY'],
+          buttonEl: document.getElementById('btn-record-recon'),
+          onSuccess: function (res) { showAlert('Recon saved (' + res.data.RECON_STATUS + ', Var=' + res.data.VARIANCE_QTY + ')', false, res.correlationId); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-st-search').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'storeApi_searchItemsAndTools',
+          payload: { QUERY: document.getElementById('st-search-q').value },
+          requiredFields: [],
+          buttonEl: document.getElementById('btn-st-search'),
+          onSuccess: function (res) {
+            var d = res.data;
+            document.getElementById('st-search-res').textContent = 'Found ' + d.items.length + ' items and ' + d.tools.length + ' tools.';
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      refreshStoreSummary();
+    })();
+  </script>
+</body>
+</html>

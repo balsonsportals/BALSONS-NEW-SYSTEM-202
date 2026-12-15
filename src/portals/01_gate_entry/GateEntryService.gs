@@ -245,11 +245,14 @@ var GateEntryService = (function () {
 
     // Authoritative EMPLOYEE HR status check when live 02_HR snapshot is connected (INT-002)
     var hrVerified = false;
-    if (payload.PERSON_TYPE === 'EMPLOYEE' && Array.isArray(opts.hrEmployees)) {
+    var hrEmployees = Array.isArray(opts.hrEmployees) ? opts.hrEmployees
+      : (opts.hrWb && opts.hrWb.getSheetByName && opts.hrWb.getSheetByName('EMPLOYEE_MASTER')
+        ? _DbGe.readSheetAsObjects(opts.hrWb.getSheetByName('EMPLOYEE_MASTER')).rows : null);
+    if (payload.PERSON_TYPE === 'EMPLOYEE' && Array.isArray(hrEmployees)) {
       var empRow = null;
-      for (var h = 0; h < opts.hrEmployees.length; h++) {
-        if (String(opts.hrEmployees[h].EMPLOYEE_ID) === String(payload.PERSON_ID).trim()) {
-          empRow = opts.hrEmployees[h];
+      for (var h = 0; h < hrEmployees.length; h++) {
+        if (String(hrEmployees[h].EMPLOYEE_ID) === String(payload.PERSON_ID).trim()) {
+          empRow = hrEmployees[h];
           break;
         }
       }
@@ -632,8 +635,16 @@ var GateEntryService = (function () {
   /**
    * 6. Material Inward & Outward (Outward enforces valid OPEN RGP/NRGP Gate Pass)
    */
-  function recordMaterialInward(mcWb, gateWb, ctx, payload) {
+  function recordMaterialInward(mcWb, gateWb, ctx, payload, options) {
     var sec = authorizeGe(mcWb, ctx, 'MATERIAL_INWARD', 'CREATE');
+    var opts = options || {};
+    if (payload.PO_ID && opts.purWb && opts.purWb.getSheetByName && opts.purWb.getSheetByName('PURCHASE_ORDERS')) {
+      var poRows = _DbGe.readSheetAsObjects(opts.purWb.getSheetByName('PURCHASE_ORDERS')).rows;
+      var poSet = buildPkSet(poRows, 'PO_ID', 'PO_STATUS', ['APPROVED', 'ISSUED', 'PARTIAL_DELIVERED']);
+      if (!poSet[String(payload.PO_ID).trim()]) {
+        throw _ErrGe.createAppError('ERR_VAL_FK_INVALID', 'PO_ID not found or not approved for Gate inward receipt: ' + payload.PO_ID);
+      }
+    }
     var inSheet = geSheet(gateWb, 'MATERIAL_INWARD');
     var gpSheet = geSheet(gateWb, 'GATE_PASS_REGISTER');
     var vehRows = _DbGe.readSheetAsObjects(geSheet(gateWb, 'VEHICLE_REGISTER')).rows;
@@ -1032,9 +1043,18 @@ var GateEntryService = (function () {
     return _BkpGe.buildBackupManifest('01_GATE_ENTRY', snapshotFileId, counts);
   }
 
+  function syncContractorsFromSources(mcWb, gateWb, ctx, hrWb, safetyWb, asOfDateYmd) {
+    var sec = authorizeGe(mcWb, ctx, 'CONTRACTOR_ELIGIBILITY_CACHE', 'EDIT');
+    return _IntGe.syncContractorGateCache({
+      mcWb: mcWb, hrWb: hrWb, safetyWb: safetyWb, gateWb: gateWb,
+      actorUserId: sec.auth.user.userId, asOfDateYmd: asOfDateYmd
+    });
+  }
+
   return {
     PORTAL_ID: PORTAL_ID,
     syncContractorEligibility: syncContractorEligibility,
+    syncContractorsFromSources: syncContractorsFromSources,
     recordPersonEntry: recordPersonEntry,
     recordPersonExit: recordPersonExit,
     recordVisitorEntry: recordVisitorEntry,

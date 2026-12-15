@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — Store Manager Console</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+  </style>
+</head>
+<body>
+  <header class="bhls-header">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS STORE MANAGER CONSOLE</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • Stock Adjustment Approval (BHLS-APR-00007) &amp; Repair Clearance</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] PURCHASE ≠ STORE</span>
+    </div>
+  </header>
+
+  <main class="bhls-main">
+    <div id="st-mgr-alert" role="status" aria-live="polite"></div>
+
+    <form id="form-adj-decide">
+      <div class="bhls-form-group"><label class="bhls-label" for="adj-id">Adjustment ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="adj-id" type="text" placeholder="BHLS-SAD-26-00001"></div>
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="adj-dec">Decision <span class="bhls-required-star">*</span></label>
+        <select class="bhls-select" id="adj-dec">
+          <option value="">-- Select Decision --</option>
+          <option value="APPROVED">Approve Stock Adjustment</option>
+          <option value="REJECTED">Reject Stock Adjustment</option>
+        </select>
+      </div>
+      <div class="bhls-form-group"><label class="bhls-label" for="adj-reason">Approval / Rejection Remarks <span class="bhls-required-star">*</span></label><input class="bhls-input" id="adj-reason" type="text"></div>
+      <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-adj-decide">SUBMIT ADJUSTMENT DECISION</button></div>
+    </form>
+
+    <hr style="margin:14px 0;border:0;border-top:1px solid var(--bhls-border);">
+
+    <form id="form-tool-clear">
+      <div class="bhls-form-group"><label class="bhls-label" for="clr-tool-id">Tool ID (Inspection / Repair) <span class="bhls-required-star">*</span></label><input class="bhls-input" id="clr-tool-id" type="text" placeholder="BHLS-TOL-00001"></div>
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="clr-status">Post-Inspection Target Status <span class="bhls-required-star">*</span></label>
+        <select class="bhls-select" id="clr-status">
+          <option value="">-- Select Target Status --</option>
+          <option value="AVAILABLE">Clear to Available</option>
+          <option value="RETIRED">Retire Permanently</option>
+        </select>
+      </div>
+      <div class="bhls-form-group"><label class="bhls-label" for="clr-loc">Store Bin Location <span class="bhls-required-star">*</span></label><input class="bhls-input" id="clr-loc" type="text" placeholder="BHLS-LOC-0001"></div>
+      <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-secondary" id="btn-tool-clear">COMPLETE TOOL INSPECTION</button></div>
+    </form>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertEl = document.getElementById('st-mgr-alert');
+      document.getElementById('btn-adj-decide').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'storeApi_approveStockAdjustment',
+          payload: {
+            ADJUSTMENT_ID: document.getElementById('adj-id').value,
+            DECISION: document.getElementById('adj-dec').value,
+            REASON: document.getElementById('adj-reason').value
+          },
+          requiredFields: ['ADJUSTMENT_ID', 'DECISION', 'REASON'],
+          buttonEl: document.getElementById('btn-adj-decide'),
+          onSuccess: function (res) {
+            alertEl.innerHTML = '<div class="bhls-alert">Adjustment processed: ' + BalsonsUI.escapeHtml(res.data.ADJUSTMENT_ID) + '</div>';
+          },
+          onError: function (err) {
+            alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>';
+          }
+        });
+      });
+
+      document.getElementById('btn-tool-clear').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'storeApi_completeToolInspection',
+          payload: {
+            TOOL_ID: document.getElementById('clr-tool-id').value,
+            TARGET_STATUS: document.getElementById('clr-status').value,
+            CURRENT_LOCATION: document.getElementById('clr-loc').value
+          },
+          requiredFields: ['TOOL_ID', 'TARGET_STATUS', 'CURRENT_LOCATION'],
+          buttonEl: document.getElementById('btn-tool-clear'),
+          onSuccess: function (res) {
+            alertEl.innerHTML = '<div class="bhls-alert">Tool status updated: ' + BalsonsUI.escapeHtml(res.data.TOOL_STATUS) + '</div>';
+          },
+          onError: function (err) {
+            alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

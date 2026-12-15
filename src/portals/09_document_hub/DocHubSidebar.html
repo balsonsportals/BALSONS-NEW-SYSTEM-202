@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — 09 Document Hub</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+  </style>
+</head>
+<body>
+  <header class="bhls-header" role="banner">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • 09 DOCUMENT HUB</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] AUTO-DRIVE ACL OFF</span>
+    </div>
+    <div class="bhls-context-bar">
+      <span id="dh-user-label">Doc Admin: Loading...</span>
+      <span id="dh-refresh-label">Last refresh: —</span>
+    </div>
+  </header>
+
+  <main class="bhls-main">
+    <div id="dh-alert-box" role="status" aria-live="polite"></div>
+    <h1 class="bhls-page-title">Controlled Document Registry</h1>
+    <div class="bhls-kpi-grid" style="margin-top:10px;">
+      <article class="bhls-kpi-card"><div class="bhls-kpi-label">Documents</div><div class="bhls-kpi-value" id="kpi-dh-tot">—</div></article>
+      <article class="bhls-kpi-card"><div class="bhls-kpi-label">Active Approved</div><div class="bhls-kpi-value" id="kpi-dh-act">—</div></article>
+      <article class="bhls-kpi-card"><div class="bhls-kpi-label">Broken Links</div><div class="bhls-kpi-value" id="kpi-dh-brk">—</div></article>
+    </div>
+    <div class="bhls-btn-row" style="margin-top:10px;"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-refresh-dh">REFRESH SUMMARY</button></div>
+
+    <hr style="margin:12px 0;border:0;border-top:1px solid var(--bhls-border);">
+    <form id="form-doc-reg">
+      <div class="bhls-form-group"><label class="bhls-label" for="doc-title">Document Title <span class="bhls-required-star">*</span></label><input class="bhls-input" id="doc-title" type="text"></div>
+      <div class="bhls-form-group"><label class="bhls-label" for="doc-cat">Category ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="doc-cat" type="text" placeholder="BHLS-DCT-001"></div>
+      <div class="bhls-form-group"><label class="bhls-label" for="doc-dept">Owner Dept <span class="bhls-required-star">*</span></label><input class="bhls-input" id="doc-dept" type="text" placeholder="BHLS-DEP-001"></div>
+      <div class="bhls-form-group"><label class="bhls-label" for="doc-rev">Revision <span class="bhls-required-star">*</span></label><input class="bhls-input" id="doc-rev" type="text" placeholder="v1.0"></div>
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="doc-cls">Access Classification <span class="bhls-required-star">*</span></label>
+        <select class="bhls-select" id="doc-cls">
+          <option value="">-- Select Tier --</option>
+          <option value="PUBLIC INTERNAL">Public Internal</option>
+          <option value="INTERNAL">Internal</option>
+          <option value="CONFIDENTIAL">Confidential</option>
+        </select>
+      </div>
+      <div class="bhls-form-group"><label class="bhls-label" for="doc-drv">Drive File ID</label><input class="bhls-input" id="doc-drv" type="text"></div>
+      <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-reg-doc">REGISTER CONTROLLED DOC</button></div>
+    </form>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertEl = document.getElementById('dh-alert-box');
+      function showAlert(msg, isErr) {
+        alertEl.innerHTML = '<div class="' + (isErr ? 'bhls-alert bhls-alert-error' : 'bhls-alert') + '">' + BalsonsUI.escapeHtml(msg) + '</div>';
+      }
+      function refreshSummary() {
+        BalsonsUI.submitAction({
+          serverFn: 'dhApi_getDocHubSummary', payload: {}, requiredFields: [],
+          buttonEl: document.getElementById('btn-refresh-dh'),
+          onSuccess: function (res) {
+            var d = res.data;
+            document.getElementById('dh-user-label').textContent = 'Doc User: ' + d.user.displayName;
+            document.getElementById('dh-refresh-label').textContent = 'Last refresh: ' + d.refreshedAt;
+            document.getElementById('kpi-dh-tot').textContent = d.metrics.totalDocuments;
+            document.getElementById('kpi-dh-act').textContent = d.metrics.approvedActive;
+            document.getElementById('kpi-dh-brk').textContent = d.metrics.brokenRefs;
+          },
+          onError: function (err) { showAlert(err.userMessage, true); }
+        });
+      }
+      document.getElementById('btn-refresh-dh').addEventListener('click', refreshSummary);
+
+      document.getElementById('btn-reg-doc').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'dhApi_registerDocument',
+          payload: {
+            DOCUMENT_TITLE: document.getElementById('doc-title').value, DOCUMENT_CATEGORY: document.getElementById('doc-cat').value,
+            OWNER_DEPARTMENT: document.getElementById('doc-dept').value, CURRENT_REVISION: document.getElementById('doc-rev').value,
+            ACCESS_CLASSIFICATION: document.getElementById('doc-cls').value, DRIVE_FILE_ID: document.getElementById('doc-drv').value,
+            SUBMIT_FOR_REVIEW: true
+          },
+          requiredFields: ['DOCUMENT_TITLE', 'DOCUMENT_CATEGORY', 'OWNER_DEPARTMENT', 'CURRENT_REVISION', 'ACCESS_CLASSIFICATION'],
+          buttonEl: document.getElementById('btn-reg-doc'),
+          onSuccess: function (res) { showAlert('Document registered: ' + res.data.DOCUMENT_ID, false); refreshSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true); }
+        });
+      });
+      refreshSummary();
+    })();
+  </script>
+</body>
+</html>

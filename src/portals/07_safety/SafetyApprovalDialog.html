@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — Safety Permits &amp; CAPA Console</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+  </style>
+</head>
+<body>
+  <header class="bhls-header">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS SAFETY MANAGER CONSOLE</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • PTW &amp; CAPA Sign-Off (BHLS-APR-00012 / 00013)</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] NO SELF-APPROVAL</span>
+    </div>
+  </header>
+
+  <main class="bhls-main">
+    <div id="saf-app-alert" role="status" aria-live="polite"></div>
+    <form id="form-saf-dec">
+      <div class="bhls-form-group"><label class="bhls-label" for="ptw-id">Permit ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="ptw-id" type="text" placeholder="BHLS-PTW-26-00001"></div>
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="ptw-target">Target State <span class="bhls-required-star">*</span></label>
+        <select class="bhls-select" id="ptw-target">
+          <option value="">-- Select State --</option>
+          <option value="APPROVED_ACTIVE">Approve Active PTW</option>
+          <option value="SUSPENDED">Suspend Active PTW</option>
+          <option value="CLOSED">Close PTW</option>
+        </select>
+      </div>
+      <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-dec-ptw">UPDATE PERMIT STATE</button></div>
+    </form>
+
+    <hr style="margin:14px 0;border:0;border-top:1px solid var(--bhls-border);">
+    <form id="form-cap-close">
+      <div class="bhls-form-group"><label class="bhls-label" for="cap-id">CAPA ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="cap-id" type="text" placeholder="BHLS-CAP-26-00001"></div>
+      <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-secondary" id="btn-close-capa">VERIFY &amp; CLOSE CAPA</button></div>
+    </form>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertEl = document.getElementById('saf-app-alert');
+      document.getElementById('btn-dec-ptw').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'safApi_decidePermit',
+          payload: { PERMIT_ID: document.getElementById('ptw-id').value, TARGET_STATUS: document.getElementById('ptw-target').value },
+          requiredFields: ['PERMIT_ID', 'TARGET_STATUS'],
+          buttonEl: document.getElementById('btn-dec-ptw'),
+          onSuccess: function (res) { alertEl.innerHTML = '<div class="bhls-alert">Permit state: ' + BalsonsUI.escapeHtml(res.data.PERMIT_STATUS) + '</div>'; },
+          onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
+        });
+      });
+
+      document.getElementById('btn-close-capa').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'safApi_verifyCloseCapa',
+          payload: { CAPA_ID: document.getElementById('cap-id').value, REASON: 'Verified closure' },
+          requiredFields: ['CAPA_ID'],
+          buttonEl: document.getElementById('btn-close-capa'),
+          onSuccess: function (res) { alertEl.innerHTML = '<div class="bhls-alert">CAPA closed: ' + BalsonsUI.escapeHtml(res.data.CAPA_STATUS) + '</div>'; },
+          onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

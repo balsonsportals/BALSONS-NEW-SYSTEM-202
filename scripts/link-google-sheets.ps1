@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-  Links BALSONS Enterprise OS dist bundles (`00_master_control`, `01_gate_entry`, `02_hr`)
+  Links BALSONS Enterprise OS dist bundles (`00_master_control` through `09_document_hub`)
   to Google Sheets + bound Apps Script projects via `clasp` and pushes Apps Script V8 code.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File "d:\BALSONS NEW SYSTEM 2027\scripts\link-google-sheets.ps1" -Action BuildOnly
   powershell -ExecutionPolicy Bypass -File "d:\BALSONS NEW SYSTEM 2027\scripts\link-google-sheets.ps1" -Action CreateAndPush -EnvLabel QA
-  powershell -ExecutionPolicy Bypass -File "d:\BALSONS NEW SYSTEM 2027\scripts\link-google-sheets.ps1" -Action LinkAndPush -McScriptId "abc" -GeScriptId "def" -HrScriptId "ghi"
+  powershell -ExecutionPolicy Bypass -File "d:\BALSONS NEW SYSTEM 2027\scripts\link-google-sheets.ps1" -Action LinkAndPush -McScriptId "abc" -GeScriptId "def" -HrScriptId "ghi" -PayScriptId "jkl"
 #>
 param(
   [ValidateSet('BuildOnly', 'LoginCheck', 'CreateAndPush', 'LinkAndPush')]
@@ -13,7 +13,14 @@ param(
   [string]$EnvLabel = 'QA',
   [string]$McScriptId = '',
   [string]$GeScriptId = '',
-  [string]$HrScriptId = ''
+  [string]$HrScriptId = '',
+  [string]$PayScriptId = '',
+  [string]$StoreScriptId = '',
+  [string]$PurScriptId = '',
+  [string]$OpsScriptId = '',
+  [string]$SafScriptId = '',
+  [string]$MisScriptId = '',
+  [string]$DocScriptId = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -51,7 +58,14 @@ if ($Action -eq 'LoginCheck') { exit 0 }
 $portals = @(
   @{ Key = '00_master_control'; Title = "00_MASTER_CONTROL_$EnvLabel"; ScriptId = $McScriptId },
   @{ Key = '01_gate_entry';     Title = "01_GATE_ENTRY_$EnvLabel";     ScriptId = $GeScriptId },
-  @{ Key = '02_hr';             Title = "02_HR_$EnvLabel";             ScriptId = $HrScriptId }
+  @{ Key = '02_hr';             Title = "02_HR_$EnvLabel";             ScriptId = $HrScriptId },
+  @{ Key = '03_payroll';        Title = "03_PAYROLL_$EnvLabel";        ScriptId = $PayScriptId },
+  @{ Key = '04_store';          Title = "04_STORE_$EnvLabel";          ScriptId = $StoreScriptId },
+  @{ Key = '05_purchase';       Title = "05_PURCHASE_$EnvLabel";       ScriptId = $PurScriptId },
+  @{ Key = '06_operations';     Title = "06_OPERATIONS_$EnvLabel";     ScriptId = $OpsScriptId },
+  @{ Key = '07_safety';         Title = "07_SAFETY_$EnvLabel";         ScriptId = $SafScriptId },
+  @{ Key = '08_reports_mis';    Title = "08_REPORTS_MIS_$EnvLabel";    ScriptId = $MisScriptId },
+  @{ Key = '09_document_hub';   Title = "09_DOCUMENT_HUB_$EnvLabel";   ScriptId = $DocScriptId }
 )
 
 foreach ($p in $portals) {
@@ -90,7 +104,7 @@ foreach ($p in $portals) {
   }
 }
 
-Write-Host "`nNext inside each Google Sheet -> Extensions -> Apps Script:" -ForegroundColor Cyan
-Write-Host "1. Run function setupPortalWorkbook() once per workbook to create all canonical tabs & headers."
-Write-Host "2. Project Settings -> Script Properties: set ENV_NAME=$EnvLabel and MASTER_CONTROL_ID, WB_01_GATE_ENTRY_ID, WB_02_HR_ID."
-Write-Host "3. In 00_MASTER_CONTROL run seedBaselineData() and mcApi_bootstrapSuperAdmin() from Owner account."
+Write-Host "`nNext inside each Google Sheet (start with 00_MASTER_CONTROL_QA first, then 01 through 09):" -ForegroundColor Cyan
+Write-Host "1. Open menu BALSONS <Portal> -> 'QA Setup: Script Properties & Seed' (or run setupQaEnvironmentAndSeed in Apps Script)."
+Write-Host "2. First run in 00_MASTER_CONTROL_QA writes Script Properties, seeds RBAC/IDs/OMD-008/010 QA configs, and bootstraps Owner Super Admin."
+Write-Host "3. Each subsequent click in 01..09 writes Script Properties, seeds ID_CONFIG + APPROVAL_MATRIX, and populates portal QA configs."

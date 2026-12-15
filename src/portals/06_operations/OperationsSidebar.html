@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — 06 Operations</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+    .op-panel { display: none; }
+    .op-panel.is-active { display: block; }
+  </style>
+</head>
+<body>
+  <header class="bhls-header" role="banner">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • 06 OPERATIONS</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] PERMIT-GATED (INT-011)</span>
+    </div>
+    <div class="bhls-context-bar">
+      <span id="op-user-label">Ops User: Loading...</span>
+      <span id="op-refresh-label">Last refresh: —</span>
+    </div>
+  </header>
+
+  <nav class="bhls-nav" aria-label="Operations Workbench">
+    <button type="button" class="bhls-nav-btn is-active" aria-current="page" data-panel="panel-overview">Overview</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-wo">Work Orders</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-eqp">Equipment &amp; Log</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-prog">Daily Progress</button>
+  </nav>
+
+  <main class="bhls-main">
+    <div id="op-alert-box" role="status" aria-live="polite"></div>
+
+    <section id="panel-overview" class="op-panel is-active">
+      <h1 class="bhls-page-title">Site Operations Summary</h1>
+      <div class="bhls-kpi-grid" style="margin-top:10px;">
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Fleet Equipment</div><div class="bhls-kpi-value" id="kpi-op-eqp">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Deployed</div><div class="bhls-kpi-value" id="kpi-op-dep">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Active WOs</div><div class="bhls-kpi-value" id="kpi-op-wo">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Downtime Hrs</div><div class="bhls-kpi-value" id="kpi-op-dwt">—</div></article>
+      </div>
+      <div class="bhls-btn-row" style="margin-top:10px;"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-refresh-op">REFRESH SUMMARY</button></div>
+    </section>
+
+    <section id="panel-wo" class="op-panel">
+      <h2 class="bhls-page-title">Create Work Order</h2>
+      <form id="form-wo">
+        <div class="bhls-form-group"><label class="bhls-label" for="wo-desc">Work Scope <span class="bhls-required-star">*</span></label><input class="bhls-input" id="wo-desc" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="wo-area">Area ID (INT-010) <span class="bhls-required-star">*</span></label><input class="bhls-input" id="wo-area" type="text" placeholder="BHLS-ARE-0001"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="wo-resp">Responsible Emp ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="wo-resp" type="text" placeholder="BHLS-EMP-00001"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="wo-proj">Project Name <span class="bhls-required-star">*</span></label><input class="bhls-input" id="wo-proj" type="text"></div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="wo-ptw">Permit Required? <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="wo-ptw">
+            <option value="">-- Select --</option>
+            <option value="TRUE">Yes (Permit Gated)</option>
+            <option value="FALSE">No</option>
+          </select>
+        </div>
+        <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-create-wo">CREATE PLANNED WO</button></div>
+      </form>
+    </section>
+
+    <section id="panel-eqp" class="op-panel">
+      <h2 class="bhls-page-title">Equipment Meter Log</h2>
+      <form id="form-eqp-log">
+        <div class="bhls-form-group"><label class="bhls-label" for="eql-id">Equipment ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="eql-id" type="text" placeholder="BHLS-EQP-0001"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="eql-start">Start Meter <span class="bhls-required-star">*</span></label><input class="bhls-input" id="eql-start" type="number" step="0.1"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="eql-end">End Meter <span class="bhls-required-star">*</span></label><input class="bhls-input" id="eql-end" type="number" step="0.1"></div>
+        <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-eql">LOG METER HOURS</button></div>
+      </form>
+    </section>
+
+    <section id="panel-prog" class="op-panel">
+      <h2 class="bhls-page-title">Daily Shift Progress</h2>
+      <form id="form-dpr">
+        <div class="bhls-form-group"><label class="bhls-label" for="dpr-wo">Work Order ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="dpr-wo" type="text"></div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="dpr-shift">Shift Code <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="dpr-shift">
+            <option value="">-- Select Shift --</option>
+            <option value="SHIFT_A">Shift A</option>
+            <option value="SHIFT_B">Shift B</option>
+            <option value="SHIFT_C">Shift C</option>
+            <option value="GENERAL">General</option>
+          </select>
+        </div>
+        <div class="bhls-form-group"><label class="bhls-label" for="dpr-pct">% Complete (0-100) <span class="bhls-required-star">*</span></label><input class="bhls-input" id="dpr-pct" type="number" step="1"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="dpr-mp">Manpower Count <span class="bhls-required-star">*</span></label><input class="bhls-input" id="dpr-mp" type="number" step="1"></div>
+        <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-dpr">RECORD PROGRESS</button></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var navBtns = document.querySelectorAll('.bhls-nav-btn');
+      var panels = document.querySelectorAll('.op-panel');
+      var alertEl = document.getElementById('op-alert-box');
+      function showAlert(msg, isErr, corrId) {
+        alertEl.innerHTML = '<div class="' + (isErr ? 'bhls-alert bhls-alert-error' : 'bhls-alert') + '">' + BalsonsUI.escapeHtml(msg) +
+          (corrId ? ' <small>(Ref: ' + BalsonsUI.escapeHtml(corrId) + ')</small>' : '') + '</div>';
+      }
+      navBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          navBtns.forEach(function (b) { b.classList.remove('is-active'); b.removeAttribute('aria-current'); });
+          panels.forEach(function (p) { p.classList.remove('is-active'); });
+          btn.classList.add('is-active'); btn.setAttribute('aria-current', 'page');
+          document.getElementById(btn.getAttribute('data-panel')).classList.add('is-active');
+        });
+      });
+
+      function refreshSummary() {
+        BalsonsUI.submitAction({
+          serverFn: 'opsApi_getOperationsSummary', payload: {}, requiredFields: [],
+          buttonEl: document.getElementById('btn-refresh-op'),
+          onSuccess: function (res) {
+            var d = res.data;
+            document.getElementById('op-user-label').textContent = 'Ops User: ' + d.user.displayName;
+            document.getElementById('op-refresh-label').textContent = 'Last refresh: ' + d.refreshedAt;
+            document.getElementById('kpi-op-eqp').textContent = d.metrics.totalEquipment;
+            document.getElementById('kpi-op-dep').textContent = d.metrics.deployedEquipment;
+            document.getElementById('kpi-op-wo').textContent = d.metrics.activeWorkOrders;
+            document.getElementById('kpi-op-dwt').textContent = d.metrics.totalDowntimeHours;
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      }
+      document.getElementById('btn-refresh-op').addEventListener('click', refreshSummary);
+
+      document.getElementById('btn-create-wo').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'opsApi_createWorkOrder',
+          payload: {
+            WORK_DESCRIPTION: document.getElementById('wo-desc').value,
+            AREA_ID: document.getElementById('wo-area').value,
+            RESPONSIBLE_PERSON_ID: document.getElementById('wo-resp').value,
+            PROJECT_NAME: document.getElementById('wo-proj').value,
+            PERMIT_REQUIRED: document.getElementById('wo-ptw').value === 'TRUE'
+          },
+          requiredFields: ['WORK_DESCRIPTION', 'AREA_ID', 'RESPONSIBLE_PERSON_ID', 'PROJECT_NAME', 'PERMIT_REQUIRED'],
+          buttonEl: document.getElementById('btn-create-wo'),
+          onSuccess: function (res) { showAlert('WO Created: ' + res.data.WORK_ORDER_ID, false, res.correlationId); document.getElementById('form-wo').reset(); refreshSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-eql').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'opsApi_recordEquipmentLog',
+          payload: {
+            EQUIPMENT_ID: document.getElementById('eql-id').value, LOG_DATE: new Date().toISOString().slice(0, 10),
+            START_METER: document.getElementById('eql-start').value, END_METER: document.getElementById('eql-end').value
+          },
+          requiredFields: ['EQUIPMENT_ID', 'START_METER', 'END_METER'],
+          buttonEl: document.getElementById('btn-save-eql'),
+          onSuccess: function (res) { showAlert('Meter logged: ' + res.data.RUNNING_HOURS + ' hrs', false, res.correlationId); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-dpr').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'opsApi_recordDailyProgress',
+          payload: {
+            WORK_ORDER_ID: document.getElementById('dpr-wo').value, PROGRESS_DATE: new Date().toISOString().slice(0, 10),
+            SHIFT_CODE: document.getElementById('dpr-shift').value, PERCENT_COMPLETE: document.getElementById('dpr-pct').value,
+            MANPOWER_COUNT: document.getElementById('dpr-mp').value
+          },
+          requiredFields: ['WORK_ORDER_ID', 'SHIFT_CODE', 'PERCENT_COMPLETE', 'MANPOWER_COUNT'],
+          buttonEl: document.getElementById('btn-save-dpr'),
+          onSuccess: function (res) { showAlert('Progress logged: ' + res.data.PROGRESS_ID, false, res.correlationId); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      refreshSummary();
+    })();
+  </script>
+</body>
+</html>

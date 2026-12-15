@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — 08 Reports &amp; MIS</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+  </style>
+</head>
+<body>
+  <header class="bhls-header" role="banner">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • 08 REPORTS &amp; MIS (READ-ONLY)</div>
+      </div>
+      <span class="bhls-status bhls-status-ok" id="mis-fresh-badge">[OK] DERIVED SNAPSHOTS</span>
+    </div>
+    <div class="bhls-context-bar">
+      <span id="mis-user-label">MIS User: Loading...</span>
+      <span id="mis-refresh-label">Last refresh: —</span>
+    </div>
+  </header>
+
+  <main class="bhls-main">
+    <div id="mis-alert-box" role="status" aria-live="polite"></div>
+    <h1 class="bhls-page-title">Enterprise Executive MIS</h1>
+    <p class="bhls-page-desc">Read-only cross-portal metrics • Individual Payroll salaries excluded</p>
+    <div class="bhls-kpi-grid" style="margin-top:10px;">
+      <article class="bhls-kpi-card"><div class="bhls-kpi-label">KPI Rows</div><div class="bhls-kpi-value" id="kpi-mis-rows">—</div></article>
+      <article class="bhls-kpi-card"><div class="bhls-kpi-label">Sync Events</div><div class="bhls-kpi-value" id="kpi-mis-sync">—</div></article>
+      <article class="bhls-kpi-card"><div class="bhls-kpi-label">Open DQ Issues</div><div class="bhls-kpi-value" id="kpi-mis-dq">—</div></article>
+      <article class="bhls-kpi-card"><div class="bhls-kpi-label">Freshness</div><div class="bhls-kpi-value" id="kpi-mis-fresh">—</div></article>
+    </div>
+    <div class="bhls-btn-row" style="margin-top:10px;">
+      <button type="button" class="bhls-btn bhls-btn-primary" id="btn-refresh-mis">LOAD DASHBOARD</button>
+    </div>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertEl = document.getElementById('mis-alert-box');
+      function loadMis() {
+        BalsonsUI.submitAction({
+          serverFn: 'misApi_getMisDashboard', payload: {}, requiredFields: [],
+          buttonEl: document.getElementById('btn-refresh-mis'),
+          onSuccess: function (res) {
+            var d = res.data;
+            document.getElementById('mis-user-label').textContent = 'MIS User: ' + d.user.displayName;
+            document.getElementById('mis-refresh-label').textContent = 'Last refresh: ' + (d.freshness.LAST_REFRESH_AT || '—');
+            document.getElementById('kpi-mis-rows').textContent = d.metrics.kpiRows;
+            document.getElementById('kpi-mis-sync').textContent = d.metrics.syncEvents;
+            document.getElementById('kpi-mis-dq').textContent = d.metrics.openDataQualityIssues;
+            document.getElementById('kpi-mis-fresh').textContent = d.freshness.DATA_FRESHNESS;
+          },
+          onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
+        });
+      }
+      document.getElementById('btn-refresh-mis').addEventListener('click', loadMis);
+      loadMis();
+    })();
+  </script>
+</body>
+</html>

@@ -31,7 +31,8 @@ function hrGetWorkbooks_() {
   var hrWb = DatabaseService.openWorkbook();
   var mcId = ConfigService.getWorkbookId('00_MASTER_CONTROL');
   var mcWb = DatabaseService.openWorkbook(mcId);
-  return { mcWb: mcWb, hrWb: hrWb };
+  var docId = ConfigService.getScriptProperty('WB_09_DOCUMENT_HUB_ID', '');
+  return { mcWb: mcWb, hrWb: hrWb, docWb: docId ? DatabaseService.openWorkbook(docId) : null };
 }
 
 function hrApi_getDashboardAndSummary() {
@@ -93,7 +94,7 @@ function hrApi_registerContractorWorker(payload) {
 function hrApi_addEmployeeDocument(payload) {
   return ErrorService.executeSafely(function () {
     var wbs = hrGetWorkbooks_();
-    return HRService.addEmployeeDocument(wbs.mcWb, wbs.hrWb, {}, payload || {});
+    return HRService.addEmployeeDocument(wbs.mcWb, wbs.hrWb, {}, payload || {}, { docWb: wbs.docWb });
   });
 }
 

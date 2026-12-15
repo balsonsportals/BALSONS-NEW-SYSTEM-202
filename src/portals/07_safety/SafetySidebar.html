@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — 07 Safety</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+    .saf-panel { display: none; }
+    .saf-panel.is-active { display: block; }
+  </style>
+</head>
+<body>
+  <header class="bhls-header" role="banner">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • 07 SAFETY &amp; PTW</div>
+      </div>
+      <span class="bhls-status bhls-status-alert">[!] ZERO HARM • FAIL-CLOSED</span>
+    </div>
+    <div class="bhls-context-bar">
+      <span id="saf-user-label">Safety User: Loading...</span>
+      <span id="saf-refresh-label">Last refresh: —</span>
+    </div>
+  </header>
+
+  <nav class="bhls-nav" aria-label="Safety Workbench">
+    <button type="button" class="bhls-nav-btn is-active" aria-current="page" data-panel="panel-overview">Overview</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-ptw">Permit Draft</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-inc">Incident &amp; CAPA</button>
+  </nav>
+
+  <main class="bhls-main">
+    <div id="saf-alert-box" role="status" aria-live="polite"></div>
+
+    <section id="panel-overview" class="saf-panel is-active">
+      <h1 class="bhls-page-title">Safety &amp; Compliance Summary</h1>
+      <div class="bhls-kpi-grid" style="margin-top:10px;">
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Active PTWs</div><div class="bhls-kpi-value" id="kpi-saf-ptw">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Incidents</div><div class="bhls-kpi-value" id="kpi-saf-inc">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Open CAPAs</div><div class="bhls-kpi-value" id="kpi-saf-cap">—</div></article>
+      </div>
+      <div class="bhls-btn-row" style="margin-top:10px;"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-refresh-saf">REFRESH SUMMARY</button></div>
+    </section>
+
+    <section id="panel-ptw" class="saf-panel">
+      <h2 class="bhls-page-title">Request Permit-to-Work</h2>
+      <form id="form-ptw">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="ptw-type">Permit Type <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="ptw-type">
+            <option value="">-- Select Permit Type --</option>
+            <option value="HEAVY_LIFT">Heavy Lift</option>
+            <option value="WORK_AT_HEIGHT">Work at Height</option>
+            <option value="HOT_WORK">Hot Work</option>
+            <option value="ELECTRICAL_ISOLATION">Electrical Isolation</option>
+          </select>
+        </div>
+        <div class="bhls-form-group"><label class="bhls-label" for="ptw-area">Area ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="ptw-area" type="text" placeholder="BHLS-ARE-0001"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="ptw-wo">Work Order ID</label><input class="bhls-input" id="ptw-wo" type="text"></div>
+        <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-submit-ptw">SUBMIT PTW REQUEST</button></div>
+      </form>
+    </section>
+
+    <section id="panel-inc" class="saf-panel">
+      <h2 class="bhls-page-title">Log Immutable Incident</h2>
+      <form id="form-inc">
+        <div class="bhls-form-group"><label class="bhls-label" for="inc-area">Area ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="inc-area" type="text"></div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="inc-type">Incident Type <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="inc-type">
+            <option value="">-- Select Type --</option>
+            <option value="FIRST_AID">First Aid</option>
+            <option value="PROPERTY_DAMAGE">Property Damage</option>
+            <option value="LTI">LTI</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="inc-sev">Severity <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="inc-sev">
+            <option value="">-- Select Severity --</option>
+            <option value="MINOR">Minor</option>
+            <option value="MODERATE">Moderate</option>
+            <option value="MAJOR">Major</option>
+          </select>
+        </div>
+        <div class="bhls-form-group"><label class="bhls-label" for="inc-desc">Factual Description <span class="bhls-required-star">*</span></label><input class="bhls-input" id="inc-desc" type="text"></div>
+        <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-log-inc">LOG INCIDENT</button></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var navBtns = document.querySelectorAll('.bhls-nav-btn');
+      var panels = document.querySelectorAll('.saf-panel');
+      var alertEl = document.getElementById('saf-alert-box');
+      function showAlert(msg, isErr, corrId) {
+        alertEl.innerHTML = '<div class="' + (isErr ? 'bhls-alert bhls-alert-error' : 'bhls-alert') + '">' + BalsonsUI.escapeHtml(msg) + '</div>';
+      }
+      navBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          navBtns.forEach(function (b) { b.classList.remove('is-active'); b.removeAttribute('aria-current'); });
+          panels.forEach(function (p) { p.classList.remove('is-active'); });
+          btn.classList.add('is-active'); btn.setAttribute('aria-current', 'page');
+          document.getElementById(btn.getAttribute('data-panel')).classList.add('is-active');
+        });
+      });
+      function refreshSummary() {
+        BalsonsUI.submitAction({
+          serverFn: 'safApi_getSafetySummary', payload: {}, requiredFields: [],
+          buttonEl: document.getElementById('btn-refresh-saf'),
+          onSuccess: function (res) {
+            var d = res.data;
+            document.getElementById('saf-user-label').textContent = 'Safety User: ' + d.user.displayName;
+            document.getElementById('saf-refresh-label').textContent = 'Last refresh: ' + d.refreshedAt;
+            document.getElementById('kpi-saf-ptw').textContent = d.metrics.activePermits;
+            document.getElementById('kpi-saf-inc').textContent = d.metrics.totalIncidents;
+            document.getElementById('kpi-saf-cap').textContent = d.metrics.openCapas;
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      }
+      document.getElementById('btn-refresh-saf').addEventListener('click', refreshSummary);
+
+      document.getElementById('btn-submit-ptw').addEventListener('click', function () {
+        var now = new Date();
+        var end = new Date(now.getTime() + 8 * 3600000);
+        BalsonsUI.submitAction({
+          serverFn: 'safApi_createPermitDraft',
+          payload: {
+            PERMIT_TYPE: document.getElementById('ptw-type').value, AREA_ID: document.getElementById('ptw-area').value,
+            WORK_ORDER_ID: document.getElementById('ptw-wo').value, VALID_FROM: now.toISOString(), VALID_TO: end.toISOString(),
+            HAZARDS_CHECKED_JSON: { ppeChecked: true }, SUBMIT_NOW: true
+          },
+          requiredFields: ['PERMIT_TYPE', 'AREA_ID'],
+          buttonEl: document.getElementById('btn-submit-ptw'),
+          onSuccess: function (res) { showAlert('PTW Submitted: ' + res.data.PERMIT_ID, false, res.correlationId); refreshSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-log-inc').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'safApi_logIncident',
+          payload: {
+            INCIDENT_DATE: new Date().toISOString(), AREA_ID: document.getElementById('inc-area').value,
+            INCIDENT_TYPE: document.getElementById('inc-type').value, SEVERITY: document.getElementById('inc-sev').value,
+            DESCRIPTION: document.getElementById('inc-desc').value
+          },
+          requiredFields: ['AREA_ID', 'INCIDENT_TYPE', 'SEVERITY', 'DESCRIPTION'],
+          buttonEl: document.getElementById('btn-log-inc'),
+          onSuccess: function (res) { showAlert('Incident Logged: ' + res.data.INCIDENT_ID, false, res.correlationId); refreshSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+      refreshSummary();
+    })();
+  </script>
+</body>
+</html>

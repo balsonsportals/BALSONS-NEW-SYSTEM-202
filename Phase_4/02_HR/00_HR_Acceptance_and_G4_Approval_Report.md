@@ -3,7 +3,7 @@
 
 **Portal:** `PORTAL_02` — `02_HR` (`RESTRICTED` HR Domain — Portals `03_PAYROLL`–`09_DOCUMENT_HUB` remain `NOT STARTED`)  
 **Phase / Gate:** Phase 4 — Portal-by-Portal Development / Target Gate **`G4 (02_HR)`**  
-**Document Status:** **`AWAITING APPROVAL`** (`IMPLEMENTED & LOCALLY TESTED` + `INDEPENDENTLY VERIFIED (OFFLINE)` / Live Google Sandbox UAT `NOT YET EXECUTED`)  
+**Document Status:** **`APPROVED`** (`Gate G4 [02_HR]` Approved by BALSONS Management on 2026-12-14 — Live Google Sandbox UAT Carried Forward Before Prod `G8`)  
 **Organisation:** BALSONS HEAVY LIFT & SHIFT (`BHLS` Prefix Mandate, JTRWF Khordha Context)  
 **Workspace Scope:** `d:\BALSONS NEW SYSTEM 2027` only  
 **Date:** 2026-12-14  
@@ -22,7 +22,7 @@
 | **Step F** | Functional Testing | [run_hr_tests.js](../../tests/portals/02_hr/run_hr_tests.js) (`11/11 PASS`), [04_Test_and_Independent_Verification_Report.md](./04_Test_and_Independent_Verification_Report.md) | **VERIFIED (OFFLINE)** |
 | **Step G** | Independent Verification | `HR-IND-01` Fresh Isolated Dataset Run + Portals 00/01 & Phase 3 Regression | **INDEPENDENTLY VERIFIED (OFFLINE)** |
 | **Step H** | Complete Documentation Package (9 Docs) | All 9 Doc07 Step H documents delivered across `01`–`04` in `Phase_4/02_HR/` + [00_HR_Acceptance_and_G4_Approval_Report.md](./00_HR_Acceptance_and_G4_Approval_Report.md) | **DONE** |
-| **Step I** | Gate `G4` Acceptance Sign-Off (`02_HR` only) | This Gate `G4 (02_HR)` Acceptance Package | **`AWAITING APPROVAL`** |
+| **Step I** | Gate `G4` Acceptance Sign-Off (`02_HR` only) | This Gate `G4 (02_HR)` Acceptance Package | **`APPROVED` (`2026-12-14`)** |
 
 ---
 
@@ -49,8 +49,8 @@
 6. **What failed / Not Yet Executed:**
    - `0` offline test failures; `0` open defects.
    - Live Google Sandbox UAT (**`LIVE-HR-01`..`05`**) is **NOT YET EXECUTED** because BALSONS Google Account / Drive credentials reside outside this workspace ([04_Test_and_Independent_Verification_Report.md](./04_Test_and_Independent_Verification_Report.md) §2).
-7. **What remains & Critical Prerequisite for Next Portal (`03_PAYROLL`):**
-   - BALSONS sign-off on **Gate `G4 (02_HR)`** (and executing live QA sandbox verification via BALSONS account prior to Prod `G8`).
-   - **IMPORTANT STOP-WORK NOTICE FOR `03_PAYROLL` (`OMD-006` / `RSK-007`):** Per `Doc04` §5.4 (`line 328`), `Doc06` §8 (`line 422`), `GAP-006`, and `Phase_0/05` (`RSK-007`), statutory payroll calculation rules (PF/ESIC/PT/TDS applicability, daily-wage vs monthly formulas, overtime multiplier, rounding rules) remain **`OPEN` under `OMD-006`**. Upon approving **`G4 (02_HR)`**, please confirm exact **`OMD-006`** statutory payroll parameters (or approve a configurable `PAYROLL_CONFIG` engine with un-hardcoded zero/configurable rates pending finance/legal sign-off) before coding `03_PAYROLL`.
+7. **What remains & `03_PAYROLL` Authorisation (`OMD-006` Option B):**
+   - Execute live Google Sandbox verification (`LIVE-HR-01`..`05`) via BALSONS account prior to Prod `G8`.
+   - Advance cleanly to **Portal `03_PAYROLL`** under **BALSONS-confirmed `OMD-006` Option B**: build a configurable `PAYROLL_CONFIG` calculation engine with zero hardcoded statutory percentages (`LEGAL_APPROVED_BY` mandatory before live UAT). **`04_STORE`–`09_DOCUMENT_HUB` remain `NOT STARTED`**.
 8. **What approval is needed:**
-   - Formal **`Gate G4` (`02_HR`) Acceptance Approval** from BALSONS Management to accept `02_HR` (`v1.0.0-hr`) and authorise proceeding to **`03_PAYROLL`** (subject to `OMD-006` statutory rule direction).
+   - Gate **`G4 (02_HR)`** recorded as **`APPROVED` (`2026-12-14`)**; `OMD-006` Option B authorised. Next gate approval required: Gate **`G4 (03_PAYROLL)`** before starting `04_STORE`.

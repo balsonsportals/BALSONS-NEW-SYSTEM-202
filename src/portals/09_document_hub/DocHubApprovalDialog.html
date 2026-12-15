@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — Document Release Console</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+  </style>
+</head>
+<body>
+  <header class="bhls-header">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS DOCUMENT RELEASE CONSOLE</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • Approval (BHLS-APR-00014) &amp; Link Audit</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] NO SELF-APPROVAL</span>
+    </div>
+  </header>
+
+  <main class="bhls-main">
+    <div id="dh-app-alert" role="status" aria-live="polite"></div>
+    <form id="form-dh-dec">
+      <div class="bhls-form-group"><label class="bhls-label" for="rel-doc-id">Document ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="rel-doc-id" type="text" placeholder="BHLS-DOC-00001"></div>
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="rel-dec">Decision <span class="bhls-required-star">*</span></label>
+        <select class="bhls-select" id="rel-dec">
+          <option value="">-- Select Decision --</option>
+          <option value="APPROVED">Approve Controlled Release</option>
+          <option value="REJECTED">Reject / Return Draft</option>
+        </select>
+      </div>
+      <div class="bhls-btn-row">
+        <button type="button" class="bhls-btn bhls-btn-primary" id="btn-rel-doc">SUBMIT DECISION</button>
+        <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-audit-links">VERIFY DRIVE LINKS</button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertEl = document.getElementById('dh-app-alert');
+      document.getElementById('btn-rel-doc').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'dhApi_approveReleaseDocument',
+          payload: { DOCUMENT_ID: document.getElementById('rel-doc-id').value, DECISION: document.getElementById('rel-dec').value },
+          requiredFields: ['DOCUMENT_ID', 'DECISION'],
+          buttonEl: document.getElementById('btn-rel-doc'),
+          onSuccess: function (res) { alertEl.innerHTML = '<div class="bhls-alert">Document status: ' + BalsonsUI.escapeHtml(res.data.DOCUMENT_STATUS) + '</div>'; },
+          onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
+        });
+      });
+
+      document.getElementById('btn-audit-links').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'dhApi_auditDriveLinkHealth', payload: {}, requiredFields: [],
+          buttonEl: document.getElementById('btn-audit-links'),
+          onSuccess: function (res) { alertEl.innerHTML = '<div class="bhls-alert">Verified=' + res.data.verifiedCount + ', Broken=' + res.data.brokenDocIds.length + '</div>'; },
+          onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

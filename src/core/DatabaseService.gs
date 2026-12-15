@@ -8,9 +8,12 @@ var _ErrorSvcDb = typeof ErrorService !== 'undefined' ? ErrorService : require('
 
 var DatabaseService = (function () {
   var DEFAULT_LOCK_TIMEOUT_MS = 15000;
+  var activeLockDepth = 0;
 
   /**
-   * Executes a critical write operation under Apps Script LockService.
+   * Executes a critical write operation under re-entrant-safe Apps Script LockService.
+   * Only acquires/releases the script lock on outermost entry/exit so nested ID generation
+   * cannot prematurely release an outer transactional lock.
    * @param {Function} fn
    * @param {number=} timeoutMs
    * @return {*}
@@ -20,15 +23,24 @@ var DatabaseService = (function () {
     if (typeof LockService === 'undefined' || !LockService || typeof LockService.getScriptLock !== 'function') {
       return fn();
     }
-    var lock = LockService.getScriptLock();
-    var acquired = lock.tryLock(waitMs);
-    if (!acquired) {
-      throw _ErrorSvcDb.createAppError('ERR_LOCK_TIMEOUT');
+    var acquiredHere = false;
+    var lock = null;
+    if (activeLockDepth === 0) {
+      lock = LockService.getScriptLock();
+      var acquired = lock.tryLock(waitMs);
+      if (!acquired) {
+        throw _ErrorSvcDb.createAppError('ERR_LOCK_TIMEOUT');
+      }
+      acquiredHere = true;
     }
+    activeLockDepth += 1;
     try {
       return fn();
     } finally {
-      lock.releaseLock();
+      activeLockDepth -= 1;
+      if (acquiredHere && lock) {
+        lock.releaseLock();
+      }
     }
   }
 

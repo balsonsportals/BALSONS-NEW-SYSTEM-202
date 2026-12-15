@@ -76,7 +76,7 @@
    - *Option B:* Build configurable formula tables in `PAYROLL_CONFIG` + `SALARY_MASTER` with mandatory pre-UAT legal/finance verification of sample calculations.
 4. **Recommendation:** **Both (Option A spec feeding Option B configurable engine)**.
 5. **Impact of each option:** Prevents hardcoded statutory rates that fail legal/audit checks when rates or rules change.
-6. **Whether management approval is required:** **Yes — Approval Status: AWAITING APPROVAL.**
+6. **Whether management approval is required:** **Yes — Approval Status: APPROVED (`Option B` configurable `PAYROLL_CONFIG` engine authorised by BALSONS on 2026-12-14; zero hardcoded statutory rates; `LEGAL_APPROVED_BY` verification of live `PAYROLL_CONFIG` formulas required prior to UAT).**
 
 ### OMD-007 — Store Approved Category Codes, Item IDs & Negative-Stock Policy (`GAP-007`)
 1. **What needs to be decided:** Supply existing approved Store category codes/item IDs (`Doc04` §5.5 line 367, `Doc06` §9 line 493), define tool return inspection rules, and confirm whether negative stock is strictly blocked everywhere (`Doc06` line 492).
@@ -86,7 +86,7 @@
    - *Option B:* Define fresh `BHLS` item/tool categories with explicit emergency-override approval workflow for negative stock.
 4. **Recommendation:** **Option A** (preserve existing approved category codes inside clean-slate DB; keep negative stock strictly blocked).
 5. **Impact of each option:** *Option A* avoids re-labeling physical bins/tools at site while enforcing strict inventory integrity.
-6. **Whether management approval is required:** **Yes — Approval Status: AWAITING APPROVAL.**
+6. **Whether management approval is required:** **Yes — Approval Status: APPROVED (`Option A` approved by BALSONS on 2026-12-14: preserve approved legacy Store category/tool codes cleanly inside greenfield `04_STORE` + strict zero-negative-stock block enforced everywhere).**
 
 ### OMD-008 — Operations Work Areas, Equipment Categories & Units (`GAP-008`)
 1. **What needs to be decided:** Confirm approved BALSONS project/work-area list, heavy-lift/shift equipment categories, capacity units, shift codes, and work-order status enums (`Doc04` §5.7, `Doc06` §11).

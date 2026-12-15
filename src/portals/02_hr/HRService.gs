@@ -440,7 +440,7 @@ var HRService = (function () {
   /**
    * 4. Employee Documents (with Broken Drive Ref Check), Training & Qualifications
    */
-  function addEmployeeDocument(mcWb, hrWb, ctx, payload) {
+  function addEmployeeDocument(mcWb, hrWb, ctx, payload, options) {
     var sec = authorizeHr(mcWb, ctx, 'EMPLOYEE_DOCUMENTS', 'CREATE');
     var emps = _DbHr.readSheetAsObjects(hrSheet(hrWb, 'EMPLOYEE_MASTER')).rows;
     var empSet = buildActiveSet(emps, 'EMPLOYEE_ID');
@@ -453,6 +453,18 @@ var HRService = (function () {
         { name: 'EXPIRY_DATE', type: 'DATE', required: false }
       ]
     }, payload);
+
+    var opts = options || {};
+    if (payload.DOC_HUB_REF_ID && opts.docWb && opts.docWb.getSheetByName && opts.docWb.getSheetByName('DOCUMENT_REGISTER')) {
+      var docRows = _DbHr.readSheetAsObjects(opts.docWb.getSheetByName('DOCUMENT_REGISTER')).rows;
+      var hubDoc = null;
+      for (var dh = 0; dh < docRows.length; dh++) {
+        if (String(docRows[dh].DOCUMENT_ID) === String(payload.DOC_HUB_REF_ID).trim()) { hubDoc = docRows[dh]; break; }
+      }
+      if (!hubDoc || hubDoc.DOCUMENT_STATUS === 'SUPERSEDED' || hubDoc.LINK_HEALTH_STATUS === 'BROKEN_REF') {
+        throw _ErrHr.createAppError('ERR_VAL_FK_INVALID', 'DOC_HUB_REF_ID missing, superseded, or broken in 09_DOCUMENT_HUB (INT-013).');
+      }
+    }
 
     var refCheck = _FileHr.verifyDriveFileReference(payload.DRIVE_FILE_ID);
     if (refCheck.status === 'BROKEN_REF') {

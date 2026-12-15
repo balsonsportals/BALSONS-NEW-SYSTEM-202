@@ -84,16 +84,16 @@
 | 10 | Change Request Register | `Doc05` §16, `Doc07` §8 | Initialized (0 post-G0/G1 CRs raised) | NOT STARTED |
 | 11 | Database Schema Register | `Doc07` §8 | Full 116-sheet Data Dictionary & PK/FK/Validation/Security Matrices approved at `G2` in `Phase_2/` | APPROVED (`G2`) |
 | 12 | User and Role Register | `Doc07` §8 | Enterprise User, 11-Group, 18-Role & 14-Rule Approval Matrix approved at `G3` in [01_Enterprise_User_Role_and_Approval_Matrix.md](../Phase_3/01_Enterprise_User_Role_and_Approval_Matrix.md) | APPROVED (`G3`) |
-| 13 | Integration Register | `Doc07` §8 | Architecture & `INT-001`–`INT-013` approved in [03_Integration_SyncHub_and_Offline_Architecture.md](../Phase_1/03_Integration_SyncHub_and_Offline_Architecture.md); field specs due Phase 2/5 | APPROVED (`G1` Architecture) |
-| 14 | Development Progress Register | `Doc05` §16 | Persistent Phase-Gate tracker in Section 4.2 below + `Phase_4/00`–`02` | `APPROVED` (`G4: 00, 01`) / `AWAITING APPROVAL` (`G4: 02_HR`; `03`–`09` `NOT STARTED`) |
-| 15 | Test Execution Register | `Doc05` §16, `Doc07` §8 | `Phase_0/06`–`Phase_3/06`, `Phase_4/00`–`01`, and [04_Test_and_Independent_Verification_Report.md](../Phase_4/02_HR/04_Test_and_Independent_Verification_Report.md) | VERIFIED (`Phase 0–3 + Portals 00–02 Offline`; Live Sandbox `NOT YET EXECUTED`) |
-| 16 | Defect Register | `Doc05` §16, `Doc07` §8 | `MC-DEF-001`, `GE-DEF-001`–`002`, `HR-DEF-001` logged & closed (`0` open) | CLOSED (`0 Open Defects`) |
-| 17 | Release Register | `Doc05` §16, `Doc07` §8 | `v1.0.0-mc`, `v1.0.0-ge` (`G4` Approved) + `v1.0.0-hr` (`G4` QA Candidate) | AWAITING APPROVAL (`G4: 02_HR`) |
-| 18 | Deployment Register | `Doc07` §8 | QA deployment guides in `Phase_4/00`–`02` (live `clasp push` pending BALSONS account) | NOT YET EXECUTED |
-| 19 | Approval Register | `Doc05` §16 | `G0`–`G3` + `G4 (00, 01)` approved on 2026-12-14; `G4 (02_HR)` submitted | APPROVED (`G0`–`G3`, `G4: 00–01`) / AWAITING APPROVAL (`G4: 02`) |
-| 20 | Evidence Register | `Doc07` §8 | Phase 0–3 + `12` Portal 00 + `12` Portal 01 + `11` Portal 02 + `21` Core regression tests verified | VERIFIED (`Phase 0–3 + Portals 00–02 Offline`) |
-| 21 | Known Limitations Register | `Doc05` §16 | Platform/account/mobile limits logged in `Phase_0/01` §5, `Phase_1/04` §3, `RSK-001`–`012`, `TRSK-001`–`012` | APPROVED (`G0` & `G1`) |
-| 22 | Final Handover Register | `Doc05` §16, `Doc07` §8 | Deliverables `D01`–`D16` due Phase 9 (`G9`) | NOT STARTED |
+| 13 | Integration Register | `Doc07` §8 | `INT-001`–`INT-013` implemented & verified across all `10` portals in [Phase_5/](../Phase_5/00_Phase5_Completion_and_G5_Report.md) | **IMPLEMENTED & VERIFIED (`P5-INT-01`..`06`, Ready for `G5`)** |
+| 14 | Development Progress Register | `Doc05` §16 | Persistent Phase-Gate tracker in Section 4.2 below + `Phase_4/00`–`09`, `Phase_5/`, `Phase_6/` | **`APPROVED (G0–G4)` / Ready for `G5` & `G6` Sign-Off** |
+| 15 | Test Execution Register | `Doc05` §16, `Doc07` §8 | `14` automated suites (`21` Core + `81` Portal + `6` Phase 5 Int + `7` Phase 6 QA = `115` checks + `10` GAS Bundles) in [Phase_6/04](../Phase_6/04_Test_Execution_Evidence_and_Defect_Register.md) | **VERIFIED (`115/115 PASS`, `0` Failures)** |
+| 16 | Defect Register | `Doc05` §16, `Doc07` §8 | `MC-DEF-001`, `GE-DEF-001..002`, `HR-DEF-001`, `GEN-DEF-001`, `ST-DEF-001..003`, `OP-DEF-001`, `P5-DEF-001..002` closed (`0` open) | **CLOSED (`0 Open Defects`)** |
+| 17 | Release Register | `Doc05` §16, `Doc07` §8 | All `10` Portal Releases (`G4` Approved) + Cross-Portal Sync & QA Baseline (`115/115` regression) | **VERIFIED (`QA Pushed & Ready for G5/G6`)** |
+| 18 | Deployment Register | `Doc07` §8 | All `10` Google Sheets + bound Apps Script projects (`00`–`09` QA) pushed via `clasp` + live `setupQaEnvironmentAndSeed()` completed | **DEPLOYED TO QA SHEETS (`10/10`)** |
+| 19 | Approval Register | `Doc05` §16 | `G0`–`G4` (All `10` portals `00`–`09`), `OMD-006` Opt B, & `OMD-007` Opt A approved (`2026-12-14/15`); `G5` & `G6` pending | **`APPROVED (G0–G4)` / `AWAITING APPROVAL (G5–G6)`** |
+| 20 | Evidence Register | `Doc07` §8 | `115` automated tests + `10` GAS V8 bundles + `116/116` schema parity audit + `2,000`-row scale benchmark + 10-workbook restore test | **VERIFIED (`115/115 Checks`)** |
+| 21 | Known Limitations Register | `Doc05` §16 | Platform/account/mobile limits logged in `Phase_0/01` §5, `Phase_1/04` §3, `RSK-001`–`012`, `TRSK-001`–`012`, `Phase_6/03` & `Phase_6/05` | **APPROVED (`G0` & `G1`)** |
+| 22 | Final Handover Register | `Doc05` §16, `Doc07` §8 | Deliverables `D01`–`D16` due Phase 9 (`G9`) | **NOT STARTED** |
 
 ### 4.2 Persistent Phase-Gate Status Tracker
 
@@ -102,10 +102,10 @@
 | **Phase 0** | `G0` | Project Initiation, Document Audit & Architecture Reconciliation | **APPROVED** | Gate `G0` baseline approved by BALSONS Management on 2026-12-14 (`OMD-001`–`OMD-026` tracked into Phases 1–3). |
 | **Phase 1** | `G1` | Enterprise Architecture & Technical Design | **APPROVED** | Gate `G1` architecture approved by BALSONS Management on 2026-12-14; jointly verified in [06_Phase0_and_Phase1_Independent_Verification_Report.md](../Phase_1/06_Phase0_and_Phase1_Independent_Verification_Report.md). |
 | **Phase 2** | `G2` | Master Database Design & 110-Sheet Data Dictionary | **APPROVED** | Gate `G2` database blueprint approved on 2026-12-14 (`DB-001`–`012` business inputs carried into Phase 3/4). |
-| **Phase 3** | `G3` | Enterprise Governance, RBAC Matrix & Shared Foundation | **APPROVED** | Gate `G3` approved on 2026-12-14 (specs, 14 `.gs` core modules, 4 UI files, 21 offline tests verified; live sandbox execution scheduled via Runbook). |
-| **Phase 4** | `G4` | Portal-by-Portal Development (`00` Master Control, `01`–`09`) | **AWAITING APPROVAL (`02_HR`)** | **`00_MASTER_CONTROL` & `01_GATE_ENTRY` APPROVED (`G4`, 2026-12-14)**. **`02_HR`** Steps A–I & offline QA (`11/11` + `45/45` regression) complete in [00_HR_Acceptance_and_G4_Approval_Report.md](../Phase_4/02_HR/00_HR_Acceptance_and_G4_Approval_Report.md); live Google Sandbox UAT **`NOT YET EXECUTED`**. **`03_PAYROLL`–`09_DOCUMENT_HUB` remain `NOT STARTED`** until Gate `G4 (02_HR)` approval & `OMD-006` direction. |
-| **Phase 5** | `G5` | Enterprise Cross-Portal Integration | **NOT STARTED** | Blocked on Phase 4 completion. |
-| **Phase 6** | `G6` | Enterprise-Wide QA & Security Testing | **NOT STARTED** | Blocked on `G5` approval. |
-| **Phase 7** | `G7` | User Acceptance Testing (UAT) & Operational Readiness | **NOT STARTED** | Blocked on `G6` approval. |
-| **Phase 8** | `G8` | Controlled Production Deployment | **NOT STARTED** | Blocked on `G7` approval. |
+| **Phase 3** | `G3` | Enterprise Governance, RBAC Matrix & Shared Foundation | **APPROVED** | Gate `G3` approved on 2026-12-14 (specs, 14 `.gs` core modules, 4 UI files, 21 offline tests verified). |
+| **Phase 4** | `G4` | Portal-by-Portal Development (`00` Master Control, `01`–`09`) | **APPROVED (`00`–`09` LOCKED)** | **All `10` Portals (`00_MASTER_CONTROL`–`09_DOCUMENT_HUB`) Approved at Gate `G4` (`2026-12-14`/`2026-12-15`)**; live QA Google Sheets `setupPortalWorkbook()` + `setupQaEnvironmentAndSeed()` completed. |
+| **Phase 5** | `G5` | Enterprise Cross-Portal Integration | **VERIFIED — AWAITING `G5` SIGN-OFF** | Complete `INT-001`–`INT-013` live connectors, `IntegrationService` fail-closed sync, `reconcileCrossPortalState`, failure retry/dead-letter, `Phase_5/` docs (`00`–`04`), and `P5-INT-01`..`06` (`6/6 PASS`) verified (`0` open defects). |
+| **Phase 6** | `G6` | Enterprise-Wide QA & Security Testing | **VERIFIED — AWAITING `G6` SIGN-OFF** | Complete E2E, security, `2,000`-row synthetic benchmark, lock contention, 10-workbook backup/isolated restore/ID recovery, UI/XSS checks, `Phase_6/` docs (`00`–`05`), and `115/115` regression suite passing (`0` failures). |
+| **Phase 7** | `G7` | User Acceptance Testing (UAT) & Operational Readiness | **NOT STARTED** | Ready to begin once **`G5`/`G6`** confirmed (live Google Sheets UAT, browser compatibility, SOP guides & legal prod config sign-off). |
+| **Phase 8** | `G8` | Controlled Production Deployment | **NOT STARTED** | Blocked on `G7` & final `OMD-006/008/010` production values. |
 | **Phase 9** | `G9` | Final Handover & Project Closure | **NOT STARTED** | Blocked on `G8` approval. |

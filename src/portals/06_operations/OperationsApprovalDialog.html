@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — Operations Work Order Console</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+  </style>
+</head>
+<body>
+  <header class="bhls-header">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS OPERATIONS RELEASE CONSOLE</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • Dual-Control WO Release (BHLS-APR-00011)</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] FAIL-CLOSED PTW</span>
+    </div>
+  </header>
+
+  <main class="bhls-main">
+    <div id="op-app-alert" role="status" aria-live="polite"></div>
+    <form id="form-op-dec">
+      <div class="bhls-form-group"><label class="bhls-label" for="dec-wo-id">Work Order ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="dec-wo-id" type="text" placeholder="BHLS-WO-26-00001"></div>
+      <div class="bhls-form-group"><label class="bhls-label" for="dec-ptw-id">Safety Permit ID (If Permit Req.)</label><input class="bhls-input" id="dec-ptw-id" type="text" placeholder="BHLS-PTW-26-00001"></div>
+      <div class="bhls-form-group">
+        <label class="bhls-label" for="dec-target">Target State <span class="bhls-required-star">*</span></label>
+        <select class="bhls-select" id="dec-target">
+          <option value="">-- Select Target State --</option>
+          <option value="ACTIVE">Activate Work Order</option>
+          <option value="COMPLETED">Complete Work Order</option>
+        </select>
+      </div>
+      <div class="bhls-form-group"><label class="bhls-label" for="dec-reason">Release Remarks <span class="bhls-required-star">*</span></label><input class="bhls-input" id="dec-reason" type="text"></div>
+      <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-dec-wo">APPROVE WORK ORDER TRANSITION</button></div>
+    </form>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertEl = document.getElementById('op-app-alert');
+      document.getElementById('btn-dec-wo').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'opsApi_decideWorkOrder',
+          payload: {
+            WORK_ORDER_ID: document.getElementById('dec-wo-id').value,
+            SAFETY_PERMIT_ID: document.getElementById('dec-ptw-id').value,
+            TARGET_STATUS: document.getElementById('dec-target').value,
+            DECISION: 'APPROVED',
+            REASON: document.getElementById('dec-reason').value
+          },
+          requiredFields: ['WORK_ORDER_ID', 'TARGET_STATUS', 'REASON'],
+          buttonEl: document.getElementById('btn-dec-wo'),
+          onSuccess: function (res) { alertEl.innerHTML = '<div class="bhls-alert">WO transitioned: ' + BalsonsUI.escapeHtml(res.data.WORK_STATUS) + '</div>'; },
+          onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

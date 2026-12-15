@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — MIS Refresh Console</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+  </style>
+</head>
+<body>
+  <header class="bhls-header">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS MIS SNAPSHOT ENGINE</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • INT-012 Cross-Portal Extraction</div>
+      </div>
+      <span class="bhls-status bhls-status-ok">[OK] LIVE / STALE STAMPED</span>
+    </div>
+  </header>
+
+  <main class="bhls-main">
+    <div id="mis-ref-alert" role="status" aria-live="polite"></div>
+    <form id="form-mis-ref">
+      <div class="bhls-form-group"><label class="bhls-label" for="mis-period">Reporting Period (YYYY-MM-DD) <span class="bhls-required-star">*</span></label><input class="bhls-input" id="mis-period" type="date"></div>
+      <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-run-mis-sync">RUN SNAPSHOT EXTRACTION</button></div>
+    </form>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertEl = document.getElementById('mis-ref-alert');
+      document.getElementById('btn-run-mis-sync').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'misApi_refreshAllSnapshots',
+          payload: { reportPeriod: document.getElementById('mis-period').value },
+          requiredFields: ['reportPeriod'],
+          buttonEl: document.getElementById('btn-run-mis-sync'),
+          onSuccess: function (res) { alertEl.innerHTML = '<div class="bhls-alert">Snapshots refreshed at ' + BalsonsUI.escapeHtml(res.data.refreshedAt) + '</div>'; },
+          onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

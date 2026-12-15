@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — 03 Payroll</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+    .pay-panel { display: none; }
+    .pay-panel.is-active { display: block; }
+  </style>
+</head>
+<body>
+  <header class="bhls-header" role="banner">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • 03 PAYROLL (ISOLATED)</div>
+      </div>
+      <span class="bhls-status bhls-status-alert">[!] RESTRICTED SALARY DATA</span>
+    </div>
+    <div class="bhls-context-bar">
+      <span id="pay-user-label">Payroll Officer: Loading...</span>
+      <span id="pay-refresh-label">Last refresh: —</span>
+    </div>
+  </header>
+
+  <nav class="bhls-nav" aria-label="Payroll Workbench">
+    <button type="button" class="bhls-nav-btn is-active" aria-current="page" data-panel="panel-overview">Overview</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-policy">Config &amp; Period</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-salary">Attendance / Sal.</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-calc">Calculate &amp; Adj.</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-payslip">Payslips</button>
+  </nav>
+
+  <main class="bhls-main">
+    <div id="pay-alert-box" role="status" aria-live="polite"></div>
+
+    <!-- 1. Overview -->
+    <section id="panel-overview" class="pay-panel is-active">
+      <h1 class="bhls-page-title">Payroll Governance Status</h1>
+      <p class="bhls-page-desc">Configurable OMD-006 policy engine (LEGAL_APPROVED_BY enforced)</p>
+      <div class="bhls-kpi-grid" style="margin-top:10px;">
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Config Rules</div><div class="bhls-kpi-value" id="kpi-pay-cfg">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Pay Periods</div><div class="bhls-kpi-value" id="kpi-pay-ppd">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Calculated Rows</div><div class="bhls-kpi-value" id="kpi-pay-reg">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Payslips Issued</div><div class="bhls-kpi-value" id="kpi-pay-psl">—</div></article>
+      </div>
+      <div class="bhls-btn-row" style="margin-top:10px;">
+        <button type="button" class="bhls-btn bhls-btn-primary" id="btn-refresh-pay">REFRESH SUMMARY</button>
+      </div>
+    </section>
+
+    <!-- 2. Statutory Policy Config & Pay Period -->
+    <section id="panel-policy" class="pay-panel">
+      <h1 class="bhls-page-title">Approved Statutory Rule (OMD-006)</h1>
+      <p class="bhls-page-desc">Requires BALSONS Legal / Finance approval reference</p>
+      <form id="form-pay-cfg" style="margin-top:8px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="cfg-key">Statutory Rule Key <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="cfg-key">
+            <option value="">-- Select Rule Key --</option>
+            <option value="PF_RATE">PF_RATE (Decimal Rate)</option>
+            <option value="ESIC_RATE">ESIC_RATE (Decimal Rate)</option>
+            <option value="PT_AMOUNT">PT_AMOUNT (Flat Deduction)</option>
+            <option value="TDS_RATE">TDS_RATE (Decimal Rate)</option>
+            <option value="OVERTIME_MULTIPLIER">OVERTIME_MULTIPLIER (&gt; 0)</option>
+            <option value="MONTHLY_WORKING_HOURS_PER_DAY">MONTHLY_WORKING_HOURS_PER_DAY (&gt; 0)</option>
+            <option value="ROUNDING_RULE">ROUNDING_RULE</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="cfg-val">Approved Value <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="cfg-val" type="text" placeholder="Enter exact approved value or rounding rule">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="cfg-date">Effective From <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="cfg-date" type="date">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="cfg-ref">Legal / Finance Approval Ref <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="cfg-ref" type="text" placeholder="Signed memo / resolution ref">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-cfg">SAVE APPROVED POLICY</button>
+        </div>
+      </form>
+
+      <hr style="margin:14px 0;border:0;border-top:1px solid var(--bhls-border);">
+      <h2 class="bhls-page-title" style="font-size:15px;">Open New Pay Period</h2>
+      <form id="form-pay-period" style="margin-top:8px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="ppd-code">Period Code <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="ppd-code" type="text" placeholder="e.g. 2026-12-MONTHLY">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="ppd-mode">Payroll Mode <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="ppd-mode">
+            <option value="">-- Select Payroll Mode --</option>
+            <option value="MONTHLY_SALARY">Monthly Salary</option>
+            <option value="DAILY_WAGE">Daily Wage</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="ppd-start">Start Date <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="ppd-start" type="date">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="ppd-end">End Date <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="ppd-end" type="date">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-period">CREATE PAY PERIOD</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Salary Master -->
+    <section id="panel-salary" class="pay-panel">
+      <h1 class="bhls-page-title">Salary Master Setup</h1>
+      <p class="bhls-page-desc">Masked bank refs only (e.g. ******1234); earnings computed server-side</p>
+      <form id="form-sal" style="margin-top:8px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="sal-emp">Employee ID <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="sal-emp" type="text" placeholder="e.g. BHLS-EMP-00001">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="sal-type">Pay Type <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="sal-type">
+            <option value="">-- Select Pay Type --</option>
+            <option value="MONTHLY">Monthly Salary</option>
+            <option value="DAILY_RATE">Daily Wage Rate</option>
+          </select>
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="sal-rate">Basic / Daily Rate <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="sal-rate" type="number" step="0.01" placeholder="Approved base rate">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="sal-bank">Masked Bank Account</label>
+          <input class="bhls-input" id="sal-bank" type="text" placeholder="******1234">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="sal-eff">Effective From <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="sal-eff" type="date">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-sal">SAVE SALARY STRUCTURE</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4. Server-Only Payroll Calculation & Submit -->
+    <section id="panel-calc" class="pay-panel">
+      <h1 class="bhls-page-title">Server Payroll Calculation</h1>
+      <p class="bhls-page-desc">Calculates strictly on server using approved PAYROLL_CONFIG</p>
+      <form id="form-calc" style="margin-top:8px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="calc-ppd">Pay Period ID <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="calc-ppd" type="text" placeholder="e.g. BHLS-PPD-26-0001">
+        </div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="calc-emp">Employee ID <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="calc-emp" type="text" placeholder="e.g. BHLS-EMP-00001">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-run-calc">RUN CALCULATION</button>
+          <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-submit-period">SUBMIT PERIOD FOR APPROVAL</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 5. Payslips -->
+    <section id="panel-payslip" class="pay-panel">
+      <h1 class="bhls-page-title">Generate Approved Payslip</h1>
+      <p class="bhls-page-desc">Permitted strictly after PAYROLL_APPROVER sign-off</p>
+      <form id="form-psl" style="margin-top:8px;">
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="psl-pay-id">Approved Payroll ID <span class="bhls-required-star">*</span></label>
+          <input class="bhls-input" id="psl-pay-id" type="text" placeholder="e.g. BHLS-PAY-26-00001">
+        </div>
+        <div class="bhls-btn-row">
+          <button type="button" class="bhls-btn bhls-btn-primary" id="btn-gen-payslip">ISSUE PAYSLIP</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var alertBox = document.getElementById('pay-alert-box');
+      function showAlert(msg, isError, corrId) {
+        var cls = isError ? 'bhls-alert bhls-alert-error' : 'bhls-alert';
+        var suffix = corrId ? ' (Ref: ' + BalsonsUI.escapeHtml(corrId) + ')' : '';
+        alertBox.innerHTML = '<div class="' + cls + '">' + BalsonsUI.escapeHtml(msg) + suffix + '</div>';
+      }
+
+      document.querySelectorAll('.bhls-nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.bhls-nav-btn').forEach(function (b) { b.classList.remove('is-active'); b.removeAttribute('aria-current'); });
+          document.querySelectorAll('.pay-panel').forEach(function (p) { p.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-current', 'page');
+          document.getElementById(btn.getAttribute('data-panel')).classList.add('is-active');
+        });
+      });
+
+      function refreshPaySummary() {
+        BalsonsUI.submitAction({
+          serverFn: 'payApi_getPayrollSummary',
+          payload: {},
+          requiredFields: [],
+          buttonEl: document.getElementById('btn-refresh-pay'),
+          onSuccess: function (res) {
+            var d = res.data;
+            document.getElementById('pay-user-label').textContent = 'Payroll User: ' + d.user.displayName;
+            document.getElementById('pay-refresh-label').textContent = 'Last refresh: ' + d.refreshedAt;
+            document.getElementById('kpi-pay-cfg').textContent = d.metrics.configuredRules;
+            document.getElementById('kpi-pay-ppd').textContent = d.metrics.payPeriods;
+            document.getElementById('kpi-pay-reg').textContent = d.metrics.calculatedRows;
+            document.getElementById('kpi-pay-psl').textContent = d.metrics.payslips;
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      }
+
+      document.getElementById('btn-refresh-pay').addEventListener('click', refreshPaySummary);
+
+      document.getElementById('btn-save-cfg').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'payApi_setPayrollConfig',
+          payload: {
+            PAY_CONFIG_KEY: document.getElementById('cfg-key').value,
+            PAY_CONFIG_VALUE: document.getElementById('cfg-val').value,
+            EFFECTIVE_FROM: document.getElementById('cfg-date').value,
+            LEGAL_APPROVED_BY: document.getElementById('cfg-ref').value
+          },
+          requiredFields: ['PAY_CONFIG_KEY', 'PAY_CONFIG_VALUE', 'EFFECTIVE_FROM', 'LEGAL_APPROVED_BY'],
+          buttonEl: document.getElementById('btn-save-cfg'),
+          onSuccess: function (res) { showAlert('Saved statutory policy: ' + res.data.PAY_CONFIG_KEY, false, res.correlationId); refreshPaySummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-period').addEventListener('click', function () {
+        var s = document.getElementById('ppd-start').value;
+        var e = document.getElementById('ppd-end').value;
+        var days = (s && e) ? (Math.round((Date.parse(e) - Date.parse(s)) / 86400000) + 1) : 30;
+        BalsonsUI.submitAction({
+          serverFn: 'payApi_createPayPeriod',
+          payload: {
+            PERIOD_CODE: document.getElementById('ppd-code').value,
+            PAYROLL_MODE: document.getElementById('ppd-mode').value,
+            START_DATE: s,
+            END_DATE: e,
+            CALENDAR_DAYS: days > 0 ? days : 1
+          },
+          requiredFields: ['PERIOD_CODE', 'PAYROLL_MODE', 'START_DATE', 'END_DATE'],
+          buttonEl: document.getElementById('btn-save-period'),
+          onSuccess: function (res) { showAlert('Period created: ' + res.data.PAY_PERIOD_ID, false, res.correlationId); document.getElementById('form-pay-period').reset(); refreshPaySummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-save-sal').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'payApi_upsertSalaryStructure',
+          payload: {
+            EMPLOYEE_ID: document.getElementById('sal-emp').value,
+            PAY_TYPE: document.getElementById('sal-type').value,
+            BASIC_OR_DAILY_RATE: document.getElementById('sal-rate').value,
+            BANK_ACCOUNT_MASKED: document.getElementById('sal-bank').value,
+            EFFECTIVE_FROM: document.getElementById('sal-eff').value
+          },
+          requiredFields: ['EMPLOYEE_ID', 'PAY_TYPE', 'BASIC_OR_DAILY_RATE', 'EFFECTIVE_FROM'],
+          buttonEl: document.getElementById('btn-save-sal'),
+          onSuccess: function (res) { showAlert('Salary master saved: ' + res.data.SALARY_STRUCTURE_ID, false, res.correlationId); document.getElementById('form-sal').reset(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-run-calc').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'payApi_calculatePayrollForPeriod',
+          payload: {
+            PAY_PERIOD_ID: document.getElementById('calc-ppd').value,
+            EMPLOYEE_ID: document.getElementById('calc-emp').value
+          },
+          requiredFields: ['PAY_PERIOD_ID', 'EMPLOYEE_ID'],
+          buttonEl: document.getElementById('btn-run-calc'),
+          onSuccess: function (res) { showAlert('Payroll calculated: ' + res.data.PAYROLL_ID, false, res.correlationId); refreshPaySummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-submit-period').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'payApi_submitPeriodForApproval',
+          payload: { PAY_PERIOD_ID: document.getElementById('calc-ppd').value },
+          requiredFields: ['PAY_PERIOD_ID'],
+          buttonEl: document.getElementById('btn-submit-period'),
+          onSuccess: function (res) { showAlert('Period submitted: ' + res.data.PERIOD_STATUS, false, res.correlationId); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-gen-payslip').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'payApi_generatePayslip',
+          payload: { PAYROLL_ID: document.getElementById('psl-pay-id').value },
+          requiredFields: ['PAYROLL_ID'],
+          buttonEl: document.getElementById('btn-gen-payslip'),
+          onSuccess: function (res) { showAlert('Payslip issued: ' + res.data.PAYSLIP_ID, false, res.correlationId); refreshPaySummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      refreshPaySummary();
+    })();
+  </script>
+</body>
+</html>

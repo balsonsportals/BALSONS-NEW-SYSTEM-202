@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BALSONS — 05 Purchase</title>
+  <style>
+    <?!= includeHtml('tokens.css'); ?>
+    <?!= includeHtml('components.css'); ?>
+    .pur-panel { display: none; }
+    .pur-panel.is-active { display: block; }
+  </style>
+</head>
+<body>
+  <header class="bhls-header" role="banner">
+    <div class="bhls-header-top">
+      <div>
+        <div class="bhls-brand-title">BALSONS</div>
+        <div class="bhls-brand-subtitle">HEAVY LIFT &amp; SHIFT • 05 PURCHASE</div>
+      </div>
+      <span class="bhls-status bhls-status-alert">[!] CONFIDENTIAL COMMERCIAL</span>
+    </div>
+    <div class="bhls-context-bar">
+      <span id="pur-user-label">Purchase User: Loading...</span>
+      <span id="pur-refresh-label">Last refresh: —</span>
+    </div>
+  </header>
+
+  <nav class="bhls-nav" aria-label="Purchase Workbench">
+    <button type="button" class="bhls-nav-btn is-active" aria-current="page" data-panel="panel-overview">Overview</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-vendors">Vendors</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-pr">Purchase Req</button>
+    <button type="button" class="bhls-nav-btn" data-panel="panel-po">Orders &amp; Dlv</button>
+  </nav>
+
+  <main class="bhls-main">
+    <div id="pur-alert-box" role="status" aria-live="polite"></div>
+
+    <section id="panel-overview" class="pur-panel is-active">
+      <h1 class="bhls-page-title">Procurement Governance</h1>
+      <p class="bhls-page-desc">OMD-010 Configurable 3-Quote &amp; Tiered PO Approval</p>
+      <div class="bhls-kpi-grid" style="margin-top:10px;">
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Active Vendors</div><div class="bhls-kpi-value" id="kpi-pur-vnd">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Open PRs</div><div class="bhls-kpi-value" id="kpi-pur-pr">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Pending POs</div><div class="bhls-kpi-value" id="kpi-pur-po">—</div></article>
+        <article class="bhls-kpi-card"><div class="bhls-kpi-label">Approved PO Val</div><div class="bhls-kpi-value" id="kpi-pur-val">—</div></article>
+      </div>
+      <div class="bhls-btn-row" style="margin-top:10px;"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-refresh-pur">REFRESH SUMMARY</button></div>
+    </section>
+
+    <section id="panel-vendors" class="pur-panel">
+      <h2 class="bhls-page-title">Register Vendor</h2>
+      <form id="form-vnd">
+        <div class="bhls-form-group"><label class="bhls-label" for="vnd-name">Vendor Legal Name <span class="bhls-required-star">*</span></label><input class="bhls-input" id="vnd-name" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="vnd-gst">15-Char GSTIN</label><input class="bhls-input" id="vnd-gst" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="vnd-contact">Contact Person <span class="bhls-required-star">*</span></label><input class="bhls-input" id="vnd-contact" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="vnd-phone">Contact Phone <span class="bhls-required-star">*</span></label><input class="bhls-input" id="vnd-phone" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="vnd-addr">Registered Address <span class="bhls-required-star">*</span></label><input class="bhls-input" id="vnd-addr" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="vnd-cat">Category <span class="bhls-required-star">*</span></label><input class="bhls-input" id="vnd-cat" type="text" placeholder="SPARES / CONSUMABLES"></div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="vnd-status">Status <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="vnd-status">
+            <option value="">-- Select Vendor Status --</option>
+            <option value="ACTIVE">Active</option>
+            <option value="ON_HOLD">On Hold</option>
+          </select>
+        </div>
+        <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-save-vnd">REGISTER VENDOR</button></div>
+      </form>
+    </section>
+
+    <section id="panel-pr" class="pur-panel">
+      <h2 class="bhls-page-title">Purchase Requisition (PR)</h2>
+      <form id="form-pr">
+        <div class="bhls-form-group"><label class="bhls-label" for="pr-dept">Department ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="pr-dept" type="text" placeholder="BHLS-DEP-001"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="pr-purpose">Purpose <span class="bhls-required-star">*</span></label><input class="bhls-input" id="pr-purpose" type="text"></div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="pr-prio">Priority <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="pr-prio">
+            <option value="">-- Select Priority --</option>
+            <option value="NORMAL">Normal</option>
+            <option value="HIGH">High</option>
+            <option value="URGENT">Urgent</option>
+          </select>
+        </div>
+        <div class="bhls-form-group"><label class="bhls-label" for="pr-desc">Line Item Description <span class="bhls-required-star">*</span></label><input class="bhls-input" id="pr-desc" type="text"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="pr-qty">Quantity <span class="bhls-required-star">*</span></label><input class="bhls-input" id="pr-qty" type="number" step="0.01"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="pr-uom">Unit <span class="bhls-required-star">*</span></label><input class="bhls-input" id="pr-uom" type="text" placeholder="NOS"></div>
+        <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-create-pr">CREATE DRAFT PR</button></div>
+      </form>
+    </section>
+
+    <section id="panel-po" class="pur-panel">
+      <h2 class="bhls-page-title">Track Delivery</h2>
+      <form id="form-dlv">
+        <div class="bhls-form-group"><label class="bhls-label" for="dlv-po">Approved PO ID <span class="bhls-required-star">*</span></label><input class="bhls-input" id="dlv-po" type="text" placeholder="BHLS-PO-26-00001"></div>
+        <div class="bhls-form-group"><label class="bhls-label" for="dlv-date">Expected Date <span class="bhls-required-star">*</span></label><input class="bhls-input" id="dlv-date" type="date"></div>
+        <div class="bhls-form-group">
+          <label class="bhls-label" for="dlv-stat">Delivery Status <span class="bhls-required-star">*</span></label>
+          <select class="bhls-select" id="dlv-stat">
+            <option value="">-- Select Delivery Status --</option>
+            <option value="SCHEDULED">Scheduled</option>
+            <option value="PARTIAL">Partial</option>
+            <option value="RECEIVED">Received</option>
+          </select>
+        </div>
+        <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-track-dlv">UPDATE DELIVERY</button></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="bhls-footer">Difficult We Do Easily, Impossible Takes Little Time...!</footer>
+
+  <script><?!= includeHtml('ui_client.js'); ?></script>
+  <script>
+    (function () {
+      var navBtns = document.querySelectorAll('.bhls-nav-btn');
+      var panels = document.querySelectorAll('.pur-panel');
+      var alertEl = document.getElementById('pur-alert-box');
+      function showAlert(msg, isErr, corrId) {
+        alertEl.innerHTML = '<div class="' + (isErr ? 'bhls-alert bhls-alert-error' : 'bhls-alert') + '">' + BalsonsUI.escapeHtml(msg) +
+          (corrId ? ' <small>(Ref: ' + BalsonsUI.escapeHtml(corrId) + ')</small>' : '') + '</div>';
+      }
+      navBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          navBtns.forEach(function (b) { b.classList.remove('is-active'); b.removeAttribute('aria-current'); });
+          panels.forEach(function (p) { p.classList.remove('is-active'); });
+          btn.classList.add('is-active'); btn.setAttribute('aria-current', 'page');
+          document.getElementById(btn.getAttribute('data-panel')).classList.add('is-active');
+        });
+      });
+
+      function refreshSummary() {
+        BalsonsUI.submitAction({
+          serverFn: 'purApi_getPurchaseSummary', payload: {}, requiredFields: [],
+          buttonEl: document.getElementById('btn-refresh-pur'),
+          onSuccess: function (res) {
+            var d = res.data;
+            document.getElementById('pur-user-label').textContent = 'Purchase User: ' + d.user.displayName;
+            document.getElementById('pur-refresh-label').textContent = 'Last refresh: ' + d.refreshedAt;
+            document.getElementById('kpi-pur-vnd').textContent = d.metrics.activeVendors;
+            document.getElementById('kpi-pur-pr').textContent = d.metrics.openPrs;
+            document.getElementById('kpi-pur-po').textContent = d.metrics.pendingPoApprovals;
+            document.getElementById('kpi-pur-val').textContent = d.metrics.approvedPoValue;
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      }
+      document.getElementById('btn-refresh-pur').addEventListener('click', refreshSummary);
+
+      document.getElementById('btn-save-vnd').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'purApi_createVendor',
+          payload: {
+            VENDOR_NAME: document.getElementById('vnd-name').value, GSTIN: document.getElementById('vnd-gst').value,
+            CONTACT_PERSON: document.getElementById('vnd-contact').value, CONTACT_PHONE: document.getElementById('vnd-phone').value,
+            ADDRESS: document.getElementById('vnd-addr').value, VENDOR_CATEGORY: document.getElementById('vnd-cat').value,
+            VENDOR_STATUS: document.getElementById('vnd-status').value
+          },
+          requiredFields: ['VENDOR_NAME', 'CONTACT_PERSON', 'CONTACT_PHONE', 'ADDRESS', 'VENDOR_CATEGORY', 'VENDOR_STATUS'],
+          buttonEl: document.getElementById('btn-save-vnd'),
+          onSuccess: function (res) { showAlert('Vendor registered: ' + res.data.VENDOR_ID, false, res.correlationId); document.getElementById('form-vnd').reset(); refreshSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-create-pr').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'purApi_createPurchaseRequest',
+          payload: {
+            REQUEST_DATE: new Date().toISOString().slice(0, 10),
+            DEPARTMENT_ID: document.getElementById('pr-dept').value,
+            PURPOSE: document.getElementById('pr-purpose').value,
+            PRIORITY: document.getElementById('pr-prio').value,
+            ITEMS: [{ DESCRIPTION: document.getElementById('pr-desc').value, QUANTITY: document.getElementById('pr-qty').value, UNIT_OF_MEASURE: document.getElementById('pr-uom').value }]
+          },
+          requiredFields: ['DEPARTMENT_ID', 'PURPOSE', 'PRIORITY'],
+          buttonEl: document.getElementById('btn-create-pr'),
+          onSuccess: function (res) { showAlert('PR Draft created: ' + res.data.pr.PR_ID, false, res.correlationId); document.getElementById('form-pr').reset(); refreshSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      document.getElementById('btn-track-dlv').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'purApi_trackDelivery',
+          payload: { PO_ID: document.getElementById('dlv-po').value, EXPECTED_DATE: document.getElementById('dlv-date').value, DELIVERY_STATUS: document.getElementById('dlv-stat').value },
+          requiredFields: ['PO_ID', 'EXPECTED_DATE', 'DELIVERY_STATUS'],
+          buttonEl: document.getElementById('btn-track-dlv'),
+          onSuccess: function (res) { showAlert('Delivery tracked: ' + res.data.DELIVERY_ID, false, res.correlationId); refreshSummary(); },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
+
+      refreshSummary();
+    })();
+  </script>
+</body>
+</html>

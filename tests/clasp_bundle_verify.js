@@ -70,12 +70,31 @@ function createExpandableWorkbook(ownerEmail) {
 
 function createGasContext(portalDir, activeWb, props, workbooksById, sessionEmailState) {
   const menuItems = [];
+  function makeMenuChain() {
+    const chain = {
+      addItem: (t) => { menuItems.push(t); return chain; },
+      addSeparator: () => chain,
+      addToUi: () => {}
+    };
+    return chain;
+  }
   const context = {
     Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error, parseInt, parseFloat, isNaN, isFinite,
     console,
     Session: { getActiveUser: () => ({ getEmail: () => sessionEmailState.email }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null }) },
+    PropertiesService: {
+      getScriptProperties: () => ({
+        getProperty: (k) => (props[k] !== undefined ? props[k] : null),
+        setProperty: (k, v) => { props[k] = String(v); },
+        setProperties: (obj, delAll) => {
+          if (delAll) {
+            for (const key of Object.keys(props)) { delete props[key]; }
+          }
+          for (const [k, v] of Object.entries(obj || {})) { props[k] = String(v); }
+        }
+      })
+    },
     Utilities: {
       _seq: 0,
       getUuid: () => {
@@ -88,9 +107,11 @@ function createGasContext(portalDir, activeWb, props, workbooksById, sessionEmai
       openById: (id) => workbooksById[id] || activeWb,
       flush: () => {},
       getUi: () => ({
-        createMenu: () => ({ addItem: (t) => { menuItems.push(t); return { addItem: (t2) => { menuItems.push(t2); return { addToUi: () => {} }; } }; } }),
+        createMenu: () => makeMenuChain(),
         showSidebar: () => {},
-        showModalDialog: () => {}
+        showModalDialog: () => {},
+        alert: () => 'OK',
+        ButtonSet: { OK: 'OK' }
       })
     },
     HtmlService: {
@@ -110,19 +131,36 @@ function createGasContext(portalDir, activeWb, props, workbooksById, sessionEmai
 }
 
 const built = buildBundles();
-assert.strictEqual(built.length, 3);
+assert.strictEqual(built.length, 10);
 
 const props = {
   ENV_NAME: 'QA',
   MASTER_CONTROL_ID: 'qa-mc-id',
   WB_01_GATE_ENTRY_ID: 'qa-ge-id',
-  WB_02_HR_ID: 'qa-hr-id'
+  WB_02_HR_ID: 'qa-hr-id',
+  WB_03_PAYROLL_ID: 'qa-pay-id',
+  WB_04_STORE_ID: 'qa-store-id',
+  WB_05_PURCHASE_ID: 'qa-pur-id',
+  WB_06_OPERATIONS_ID: 'qa-ops-id',
+  WB_07_SAFETY_ID: 'qa-saf-id',
+  WB_08_REPORTS_MIS_ID: 'qa-mis-id',
+  WB_09_DOCUMENT_HUB_ID: 'qa-doc-id'
 };
 
 const mcWb = createExpandableWorkbook('owner@balsons.example');
 const geWb = createExpandableWorkbook('owner@balsons.example');
 const hrWb = createExpandableWorkbook('owner@balsons.example');
-const workbooksById = { 'qa-mc-id': mcWb, 'qa-ge-id': geWb, 'qa-hr-id': hrWb };
+const payWb = createExpandableWorkbook('owner@balsons.example');
+const storeWb = createExpandableWorkbook('owner@balsons.example');
+const purWb = createExpandableWorkbook('owner@balsons.example');
+const opsWb = createExpandableWorkbook('owner@balsons.example');
+const safWb = createExpandableWorkbook('owner@balsons.example');
+const misWb = createExpandableWorkbook('owner@balsons.example');
+const docWb = createExpandableWorkbook('owner@balsons.example');
+const workbooksById = {
+  'qa-mc-id': mcWb, 'qa-ge-id': geWb, 'qa-hr-id': hrWb, 'qa-pay-id': payWb, 'qa-store-id': storeWb,
+  'qa-pur-id': purWb, 'qa-ops-id': opsWb, 'qa-saf-id': safWb, 'qa-mis-id': misWb, 'qa-doc-id': docWb
+};
 const sessionState = { email: 'owner@balsons.example' };
 
 // 1. Validate static bundle rules + BOTH alphabetical and reverse load orders
@@ -147,7 +185,8 @@ for (const b of built) {
       vm.runInContext(fs.readFileSync(path.join(b.outDir, gf), 'utf8'), ctx, { filename: gf });
     }
     ctx.onOpen();
-    assert.strictEqual(ctx._menuItems.length, 2);
+    assert.strictEqual(ctx._menuItems.length, 3);
+    assert(ctx._menuItems.includes('QA Setup: Script Properties & Seed'));
     assert(ctx.includeHtml('tokens.css').includes('#0097B2'));
     assert(ctx.includeHtml('ui_client.js').includes('BalsonsUI'));
   }
@@ -204,4 +243,191 @@ const depRes = hrCtx.hrApi_createDepartment({ DEPARTMENT_CODE: 'OPS', DEPARTMENT
 assert.strictEqual(depRes.ok, true);
 assert.strictEqual(depRes.data.DEPARTMENT_ID, 'BHLS-DEP-001');
 
-console.log('CLASP_PURE_GAS_V8_VERIFY=PASS | BUNDLES=3 | LOAD_ORDERS=FORWARD+REVERSE | END_TO_END_RPC=PASS');
+// Payroll pure GAS VM (Isolated GRP_PAYROLL)
+const payCtx = bootPortalVm('03_payroll', payWb);
+const paySetup = payCtx.setupPortalWorkbook();
+assert.strictEqual(paySetup.totalCanonicalSheets, 9);
+payCtx.PayrollSchema.seedPayrollControlMetadata(mcWb, 'BHLS-USR-00001');
+// Non-GRP_PAYROLL owner blocked from PORTAL_03
+const ownerDeniedPay = payCtx.payApi_getPayrollSummary();
+assert.strictEqual(ownerDeniedPay.ok, false);
+assert.strictEqual(ownerDeniedPay.code, 'ERR_PERM_PAYROLL_RESTRICTED');
+
+const poUsr = mcCtx.MasterControlService.registerUser(mcWb, { activeEmail: 'owner@balsons.example' }, {
+  GOOGLE_EMAIL: 'payoff@balsons.example', DISPLAY_NAME: 'Payroll Officer', USER_STATUS: 'ACTIVE', PRIMARY_PORTAL: 'PORTAL_03'
+});
+mcCtx.MasterControlService.assignGroupMember(mcWb, { activeEmail: 'owner@balsons.example' }, {
+  USER_ID: poUsr.USER_ID, GROUP_ID: 'BHLS-GRP-005', EFFECTIVE_FROM: '2026-01-01'
+});
+mcCtx.MasterControlService.grantPortalPermission(mcWb, { activeEmail: 'owner@balsons.example' }, {
+  GROUP_ID: 'BHLS-GRP-005', ROLE_ID: 'BHLS-ROL-007', PORTAL_ID: 'PORTAL_03', MODULE_NAME: '*',
+  CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true
+});
+sessionState.email = 'payoff@balsons.example';
+const payCfgRes = payCtx.payApi_setPayrollConfig({
+  PAY_CONFIG_KEY: 'PF_RATE', PAY_CONFIG_VALUE: '0.10', EFFECTIVE_FROM: '2026-01-01', LEGAL_APPROVED_BY: 'GAS_SIM_REF'
+});
+assert.strictEqual(payCfgRes.ok, true);
+sessionState.email = 'owner@balsons.example';
+
+// Store pure GAS VM
+const storeCtx = bootPortalVm('04_store', storeWb);
+const storeSetup = storeCtx.setupPortalWorkbook();
+assert.strictEqual(storeSetup.totalCanonicalSheets, 13);
+storeCtx.StoreSchema.seedStoreControlMetadata(mcWb, 'BHLS-USR-00001');
+mcCtx.MasterControlService.grantPortalPermission(mcWb, { activeEmail: 'owner@balsons.example' }, {
+  GROUP_ID: 'BHLS-GRP-001', ROLE_ID: 'BHLS-ROL-001', PORTAL_ID: 'PORTAL_04', MODULE_NAME: '*',
+  CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_ADMINISTER: true
+});
+const stCat = storeCtx.storeApi_createCategory({
+  CATEGORY_CODE: 'GAS-CAT', CATEGORY_NAME: 'GAS Test Category', ASSET_CLASS: 'TOOL', ACTIVE: true
+});
+assert.strictEqual(stCat.ok, true);
+assert.strictEqual(stCat.data.CATEGORY_ID, 'BHLS-CAT-0001');
+
+// Purchase pure GAS VM
+const purCtx = bootPortalVm('05_purchase', purWb);
+assert.strictEqual(purCtx.setupPortalWorkbook().totalCanonicalSheets, 11);
+purCtx.PurchaseSchema.seedPurchaseControlMetadata(mcWb, 'BHLS-USR-00001');
+mcCtx.MasterControlService.grantPortalPermission(mcWb, { activeEmail: 'owner@balsons.example' }, {
+  GROUP_ID: 'BHLS-GRP-001', ROLE_ID: 'BHLS-ROL-001', PORTAL_ID: 'PORTAL_05', MODULE_NAME: '*',
+  CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: true
+});
+const vndRes = purCtx.purApi_createVendor({
+  VENDOR_NAME: 'GAS Test Vendor', CONTACT_PERSON: 'Admin', CONTACT_PHONE: '9999999999',
+  ADDRESS: 'Khordha', VENDOR_CATEGORY: 'SPARES', VENDOR_STATUS: 'ACTIVE'
+});
+assert.strictEqual(vndRes.ok, true);
+
+// Operations pure GAS VM
+const opsCtx = bootPortalVm('06_operations', opsWb);
+assert.strictEqual(opsCtx.setupPortalWorkbook().totalCanonicalSheets, 11);
+opsCtx.OperationsSchema.seedOperationsControlMetadata(mcWb, 'BHLS-USR-00001');
+mcCtx.MasterControlService.grantPortalPermission(mcWb, { activeEmail: 'owner@balsons.example' }, {
+  GROUP_ID: 'BHLS-GRP-001', ROLE_ID: 'BHLS-ROL-001', PORTAL_ID: 'PORTAL_06', MODULE_NAME: '*',
+  CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_ADMINISTER: true
+});
+assert.strictEqual(opsCtx.opsApi_getOperationsSummary().ok, true);
+
+// Safety pure GAS VM
+const safCtx = bootPortalVm('07_safety', safWb);
+assert.strictEqual(safCtx.setupPortalWorkbook().totalCanonicalSheets, 12);
+safCtx.SafetySchema.seedSafetyControlMetadata(mcWb, 'BHLS-USR-00001');
+mcCtx.MasterControlService.grantPortalPermission(mcWb, { activeEmail: 'owner@balsons.example' }, {
+  GROUP_ID: 'BHLS-GRP-001', ROLE_ID: 'BHLS-ROL-001', PORTAL_ID: 'PORTAL_07', MODULE_NAME: '*',
+  CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_ADMINISTER: true
+});
+const areaRes = safCtx.safApi_createArea({ AREA_CODE: 'GAS-A1', AREA_NAME: 'Bay 1', HAZARD_LEVEL: 'HIGH', PERMIT_MANDATORY: true, ACTIVE: true });
+assert.strictEqual(areaRes.ok, true);
+
+// Reports MIS pure GAS VM
+const misCtx = bootPortalVm('08_reports_mis', misWb);
+assert.strictEqual(misCtx.setupPortalWorkbook().totalCanonicalSheets, 13);
+misCtx.MisSchema.seedMisControlMetadata(mcWb, 'BHLS-USR-00001');
+mcCtx.MasterControlService.grantPortalPermission(mcWb, { activeEmail: 'owner@balsons.example' }, {
+  GROUP_ID: 'BHLS-GRP-001', ROLE_ID: 'BHLS-ROL-001', PORTAL_ID: 'PORTAL_08', MODULE_NAME: '*',
+  CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_ADMINISTER: true
+});
+assert.strictEqual(misCtx.misApi_getMisDashboard().ok, true);
+
+// Document Hub pure GAS VM
+const docCtx = bootPortalVm('09_document_hub', docWb);
+assert.strictEqual(docCtx.setupPortalWorkbook().totalCanonicalSheets, 8);
+docCtx.DocHubSchema.seedDocHubControlMetadata(mcWb, 'BHLS-USR-00001');
+mcCtx.MasterControlService.grantPortalPermission(mcWb, { activeEmail: 'owner@balsons.example' }, {
+  GROUP_ID: 'BHLS-GRP-001', ROLE_ID: 'BHLS-ROL-001', PORTAL_ID: 'PORTAL_09', MODULE_NAME: '*',
+  CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_ADMINISTER: true
+});
+assert.strictEqual(docCtx.dhApi_getDocHubSummary().ok, true);
+
+// 3. Verify 1-click setupQaEnvironmentAndSeed() across fresh 10-workbook QA environment + idempotency
+const qaMcWb = createExpandableWorkbook('owner@balsons.example');
+const qaPortalWbs = {
+  '00_master_control': qaMcWb,
+  '01_gate_entry': createExpandableWorkbook('owner@balsons.example'),
+  '02_hr': createExpandableWorkbook('owner@balsons.example'),
+  '03_payroll': createExpandableWorkbook('owner@balsons.example'),
+  '04_store': createExpandableWorkbook('owner@balsons.example'),
+  '05_purchase': createExpandableWorkbook('owner@balsons.example'),
+  '06_operations': createExpandableWorkbook('owner@balsons.example'),
+  '07_safety': createExpandableWorkbook('owner@balsons.example'),
+  '08_reports_mis': createExpandableWorkbook('owner@balsons.example'),
+  '09_document_hub': createExpandableWorkbook('owner@balsons.example')
+};
+const qaFreshProps = { ENV_NAME: 'QA', MASTER_CONTROL_ID: 'qa-mc-fallback' };
+const qaWorkbooksById = { 'qa-mc-fallback': qaMcWb };
+for (const pKey of Object.keys(qaPortalWbs)) {
+  const claspPath = path.join(rootDir, 'dist', pKey, '.clasp.json');
+  if (fs.existsSync(claspPath)) {
+    const pid = JSON.parse(fs.readFileSync(claspPath, 'utf8')).parentId;
+    if (pid) { qaWorkbooksById[pid] = qaPortalWbs[pKey]; }
+  }
+}
+
+function bootPortalCustom(portalKey, targetWb, customProps) {
+  const dir = path.join(rootDir, 'dist', portalKey);
+  const ctx = createGasContext(dir, targetWb, customProps, qaWorkbooksById, sessionState);
+  for (const gf of fs.readdirSync(dir).filter(f => f.endsWith('.gs')).sort()) {
+    vm.runInContext(fs.readFileSync(path.join(dir, gf), 'utf8'), ctx, { filename: gf });
+  }
+  return ctx;
+}
+
+const qaMcCtx = bootPortalCustom('00_master_control', qaMcWb, qaFreshProps);
+const mcInit1 = qaMcCtx.setupQaEnvironmentAndSeed();
+assert.strictEqual(mcInit1.systemConfig, 3);
+assert.strictEqual(mcInit1.lookupMaster, 14);
+assert.strictEqual(mcInit1.integrationRegister, 13);
+assert.strictEqual(mcInit1.qaSuperAdminPerms, 8);
+assert.strictEqual(mcInit1.bootstrap.superAdminUserId, 'BHLS-USR-00001');
+// Re-running must be strictly idempotent (0 duplicates)
+const mcInit2 = qaMcCtx.setupQaEnvironmentAndSeed();
+assert.strictEqual(mcInit2.systemConfig, 0);
+assert.strictEqual(mcInit2.lookupMaster, 0);
+assert.strictEqual(mcInit2.integrationRegister, 0);
+assert.strictEqual(mcInit2.qaSuperAdminPerms, 0);
+assert.strictEqual(mcInit2.bootstrap, 'ALREADY_BOOTSTRAPPED');
+
+for (const childKey of [
+  '01_gate_entry', '02_hr', '03_payroll', '04_store', '05_purchase',
+  '06_operations', '07_safety', '08_reports_mis', '09_document_hub'
+]) {
+  const childProps = Object.assign({}, qaFreshProps);
+  const childCtx = bootPortalCustom(childKey, qaPortalWbs[childKey], childProps);
+  const r1 = childCtx.setupQaEnvironmentAndSeed();
+  assert(r1.controlMetadata.ID_CONFIG > 0, `${childKey} did not seed ID_CONFIG`);
+  // Idempotent re-run adds 0 duplicate rows
+  const r2 = childCtx.setupQaEnvironmentAndSeed();
+  assert.strictEqual(r2.controlMetadata.ID_CONFIG, 0, `${childKey} duplicated ID_CONFIG on re-run`);
+  assert.strictEqual(r2.controlMetadata.APPROVAL_MATRIX, 0, `${childKey} duplicated APPROVAL_MATRIX on re-run`);
+  if (childKey === '03_payroll') {
+    assert.strictEqual(r1.payrollConfigQa, 7);
+    assert.strictEqual(r2.payrollConfigQa, 0);
+  }
+  if (childKey === '07_safety') {
+    assert.strictEqual(r1.safetyConfigQa, 2);
+    assert.strictEqual(r2.safetyConfigQa, 0);
+  }
+  if (childKey === '08_reports_mis') {
+    assert.strictEqual(r1.reportConfigQa, 8);
+    assert.strictEqual(r1.sourceRegisterQa, 7);
+    assert.strictEqual(r2.reportConfigQa, 0);
+    assert.strictEqual(r2.sourceRegisterQa, 0);
+  }
+  if (childKey === '09_document_hub') {
+    assert.strictEqual(r1.docCategoriesQa, 11);
+    assert.strictEqual(r2.docCategoriesQa, 0);
+  }
+}
+
+// Confirm Operations OMD-008 QA lookups and Purchase OMD-010 QA thresholds resolve immediately after QA seed
+const qaOpsCtx = bootPortalCustom('06_operations', qaPortalWbs['06_operations'], qaFreshProps);
+const qaEqpRes = qaOpsCtx.opsApi_registerEquipment({
+  EQUIPMENT_NAME: 'QA Jack 100T', EQUIPMENT_CATEGORY: 'HYDRAULIC_JACK', CAPACITY: 100, CAPACITY_UNIT: 'TON'
+});
+assert.strictEqual(qaEqpRes.ok, true);
+
+const qaPurCtx = bootPortalCustom('05_purchase', qaPortalWbs['05_purchase'], qaFreshProps);
+assert.strictEqual(qaPurCtx.purApi_getPurchaseSummary().ok, true);
+
+console.log('CLASP_PURE_GAS_V8_VERIFY=PASS | BUNDLES=10 | LOAD_ORDERS=FORWARD+REVERSE | END_TO_END_RPC=PASS');
