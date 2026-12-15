@@ -7,6 +7,7 @@
  */
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
@@ -128,7 +129,8 @@ function runTest(id, fn) {
   catch (err) { results.push({ id, status: 'FAIL', error: err.message }); }
 }
 
-const tmpProdOut = path.join(rootDir, 'dist_prod');
+const tmpProdOut = fs.mkdtempSync(path.join(os.tmpdir(), 'bhls-prod-test-'));
+process.on('exit', () => { try { fs.rmSync(tmpProdOut, { recursive: true, force: true }); } catch (_e) {} });
 
 runTest('P8-PROD-01 (Clean PROD Build, Zero QA Hooks/Placeholders & Forward+Reverse V8 Load)', () => {
   const tplConfig = JSON.parse(fs.readFileSync(path.join(rootDir, 'deploy', 'prod_config.example.json'), 'utf8'));

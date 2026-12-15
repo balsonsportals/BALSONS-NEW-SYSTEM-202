@@ -928,6 +928,10 @@ function loadProdConfigFile(configPath) {
   if (fs.existsSync(candidate)) {
     return JSON.parse(fs.readFileSync(candidate, 'utf8'));
   }
+  const exampleCandidate = path.join(rootDir, 'deploy', 'prod_config.example.json');
+  if (fs.existsSync(exampleCandidate)) {
+    return JSON.parse(fs.readFileSync(exampleCandidate, 'utf8'));
+  }
   return {};
 }
 

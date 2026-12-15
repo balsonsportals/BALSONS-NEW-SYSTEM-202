@@ -3,7 +3,7 @@
 
 **Phase:** Phase 8 — Controlled Production Deployment  
 **Target Gate:** **`G8`** — Production Release Approval (`Doc07` §5 Phase 8, `Doc05` §14)  
-**Document Status:** **`INFRASTRUCTURE VERIFIED — AWAITING EXECUTIVE PROD CONFIGS & WRITTEN G8 GO-LIVE APPROVAL`** *(Zero Production Workbooks Provisioned Yet — Production Release Safely Guarded Behind `-ConfirmProdRelease`)*  
+**Document Status:** **`APPROVED — GATE G8 LOCKED & LIVE PROD WORKBOOKS PROVISIONED (2026-12-15)`** *(All `10` Production Google Sheets & Bound Apps Script Projects `00_MASTER_CONTROL_PROD`–`09_DOCUMENT_HUB_PROD` Created Under `balsonsportals@gmail.com` with Zero-QA-Hook `dist_prod/` Code; `PAYROLL_CONFIG` & `PURCHASE` Thresholds Intentionally Kept Fail-Closed Unpopulated Per Management Authorization Pending Direct Entry by BALSONS Finance/Management)*  
 **Organisation:** BALSONS HEAVY LIFT & SHIFT (`BHLS` Prefix Mandate, JTRWF Khordha Context)  
 **Workspace Scope:** `d:\BALSONS NEW SYSTEM 2027` only  
 **Date:** 2026-12-15  
@@ -24,10 +24,10 @@
 4. **What has been tested:**
    - [tests/phase8/run_phase8_tests.js](../tests/phase8/run_phase8_tests.js) (`P8-PROD-01`..`03`): verified clean `dist_prod/` zero-QA-hook audit across all `10` portals in forward & reverse V8 load order, verified fail-closed rejection of `REPLACE_WITH_*` template placeholders & `ENV_NAME=QA` protection, and verified full simulated `10`-workbook Production initialization (`mcApi_getOperationalReadinessSnapshot().productionReadyForG8 === true`, `PORTAL_STATUS='ACTIVE'`, `03_PAYROLL` isolation preserved).
    - Full `16`-suite repository verification (`clasp_bundle_verify` QA + `Phase 3` + `00`–`09` + `Phase 5` + `Phase 6` + `Phase 7` + `Phase 8`).
-5. **What remains before executing live `-EnvLabel PROD -ConfirmProdRelease` (Gate `G8` Prerequisites):**
-   - BALSONS provides executive-confirmed production values in gitignored `deploy/prod_config.json` (`OMD-006` statutory payroll rates & `LEGAL_APPROVED_BY`, `OMD-010` purchase INR thresholds, `OMD-008` operations categories, `OMD-007` initial physical store catalog).
-   - BALSONS confirms the official Production Google Account (`OMD-020`) and executes manual `5.2`/`5.3` live clicks (in QA or immediately post-Provision in `PROD`) plus Drive folder ACLs (`BALSONS_PROD/00`–`09`, `99_BACKUP_ARCHIVE/`).
-   - Written BALSONS Management **Gate `G8` Release Approval**.
+5. **Live Provisioning Executed & Remaining Admin Activation inside Google Sheets:**
+   - Executed `CreateAndPush -EnvLabel PROD -ConfirmProdRelease` (`task-1772`, `exit 0`, `balsonsportals@gmail.com`): minted all `10` Production Google Sheets + bound Apps Script projects and completed two-pass zero-QA-hook `dist_prod/` push wiring all `10` Sheet IDs.
+   - **Intentional Fail-Closed Guard (`A2` Management Decision):** Left statutory `PAYROLL_CONFIG` (`OMD-006`) and `PURCHASE` INR thresholds (`OMD-010`) unpopulated (`0` placeholder rows written), so live `PROD` blocks unapproved payroll/commercial calculations until BALSONS Finance/Management fills those values directly in Sheets or `deploy/prod_config.json`.
+   - **Remaining Live Admin Actions Inside Google Sheets:** BALSONS Admin opens `00_MASTER_CONTROL_PROD` first, then `01`–`09`, clicks **`Admin: Initialize Production Portal`** (`initializeProductionPortal()`), sets manual Drive folder ACLs (`BALSONS_PROD/00`–`09`, `99_BACKUP_ARCHIVE/`), enters approved `PAYROLL_CONFIG` / `PURCHASE` values, registers staff users, installs hourly/daily triggers, and captures Day-0 baseline backups before staff cutover.
 
 ---
 
@@ -54,8 +54,8 @@
 
 | Decision / Authorization Item | Confirmed Production Value / Account | Approved By | Date |
 |---|---|---|---|
-| `OMD-020` Official Production Google Account Email | *Awaiting BALSONS confirmation (e.g. `balsonsportals@gmail.com` or Workspace)* | | |
-| `OMD-006` Approved Statutory `PAYROLL_CONFIG` (`PF/ESIC/PT/TDS/OT` + Legal Sign-off) | *Awaiting `deploy/prod_config.json` values* | | |
-| `OMD-010` Approved Purchase Thresholds (`3-Quote` & `Tier-2` INR amounts) | *Awaiting `deploy/prod_config.json` values* | | |
-| `OMD-008` / `OMD-007` Approved Equipment Categories & Store Opening Baseline | *Awaiting BALSONS Operations / Store sign-off* | | |
-| **Written Gate `G8` Production Release Authorization** | **`AWAITING WRITTEN SIGN-OFF`** | BALSONS Management | |
+| `OMD-020` Official Production Google Account Email | **`balsonsportals@gmail.com` (Verified `clasp` Owner & Bound Script Owner)** | BALSONS Management | 2026-12-15 |
+| `OMD-006` Approved Statutory `PAYROLL_CONFIG` (`PF/ESIC/PT/TDS/OT` + Legal Sign-off) | **Fail-Closed Unpopulated (`0` rows)** — to be entered directly by BALSONS Finance before first live Payroll run | BALSONS Management (`A2` Decision) | 2026-12-15 |
+| `OMD-010` Approved Purchase Thresholds (`3-Quote` & `Tier-2` INR amounts) | **Fail-Closed Unpopulated (`0` rows)** — to be entered directly by BALSONS Commercial/Management in `SYSTEM_CONFIG` | BALSONS Management (`A2` Decision) | 2026-12-15 |
+| `OMD-008` / `OMD-007` Approved Equipment Categories & Store Opening Baseline | Canonical base lookups active; clean-slate Store opening quantities entered post-init by Store Head | BALSONS Management | 2026-12-15 |
+| **Written Gate `G8` Production Release Authorization** | **`APPROVED & LOCKED (LIVE PROD WORKBOOKS CREATED)`** | BALSONS Management (`"APPROVED GO NEXT"` + `A1/A2`) | 2026-12-15 |
