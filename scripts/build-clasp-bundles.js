@@ -704,15 +704,16 @@ function buildBundles() {
       fs.writeFileSync(path.join(outDir, 'Core_' + cf), transformGsForAppsScript(src), 'utf8');
     }
 
-    // 2. Transform shared CSS/JS UI partials into HtmlService-compatible .html files
+    // 2. Transform shared CSS/JS UI partials into valid HtmlService HTML fragments (<style>/<script>)
     const uiAssets = [
-      { srcName: 'tokens.css', destName: 'tokens.css.html' },
-      { srcName: 'components.css', destName: 'components.css.html' },
-      { srcName: 'ui_client.js', destName: 'ui_client.js.html' }
+      { srcName: 'tokens.css', destName: 'tokens.css.html', tag: 'style' },
+      { srcName: 'components.css', destName: 'components.css.html', tag: 'style' },
+      { srcName: 'ui_client.js', destName: 'ui_client.js.html', tag: 'script' }
     ];
     for (const u of uiAssets) {
-      const content = fs.readFileSync(path.join(uiDir, u.srcName), 'utf8');
-      fs.writeFileSync(path.join(outDir, u.destName), content, 'utf8');
+      const content = fs.readFileSync(path.join(uiDir, u.srcName), 'utf8').trim();
+      const wrapped = '<' + u.tag + '>\n' + content + '\n</' + u.tag + '>\n';
+      fs.writeFileSync(path.join(outDir, u.destName), wrapped, 'utf8');
     }
 
     // 3. Copy & transform portal .gs, .html, appsscript.json, and .clasp.json.example

@@ -189,7 +189,11 @@ for (const b of built) {
     assert(ctx._menuItems.includes('QA Setup: Script Properties & Seed'));
     assert(ctx._menuItems.includes('QA UAT: Seed Sample Test Data'));
     assert(ctx.includeHtml('tokens.css').includes('#0097B2'));
+    assert(!/<style\b/i.test(ctx.includeHtml('tokens.css')), 'includeHtml(tokens.css) should unwrap outer <style>');
     assert(ctx.includeHtml('ui_client.js').includes('BalsonsUI'));
+    assert(!/<script\b/i.test(ctx.includeHtml('ui_client.js')), 'includeHtml(ui_client.js) should unwrap outer <script>');
+    assert(fs.readFileSync(path.join(b.outDir, 'ui_client.js.html'), 'utf8').trim().startsWith('<script>'));
+    assert(fs.readFileSync(path.join(b.outDir, 'tokens.css.html'), 'utf8').trim().startsWith('<style>'));
   }
 }
 

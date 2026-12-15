@@ -64,7 +64,7 @@ Before BALSONS Operations & Management representatives execute UAT inside the 10
 
 | UAT ID | Tester Name & Role | Google Account Used | Execution Date | Observed Output / Created `BHLS-*` IDs & Correlation ID | Status (`PASS` / `FAIL` / `PENDING`) | Sign-Off Initials |
 |---|---|---|---|---|---|---|
-| `UAT-00-01` | *Pending BALSONS Tester* | | | | `PENDING LIVE UAT` | |
+| `UAT-00-01` | Browser Live Check (`balsonshroffice@gmail.com`) | `balsonshroffice@gmail.com` | 2026-12-15 | `00_MASTER_CONTROL_QA`: `PORTAL_ACCESS_MATRIX` rows 2–21 verified (`5.1` confirmed); `MasterControlSidebar` rendered cleanly; unregistered identity cleanly rejected by server (`Ref: 584341c9-c34b-4abb-831f-ea1516d5dc55`). `PROD READINESS CHECK` click inside `*.googleusercontent.com` subframe blocked from browser automation -> requires user click as `balsonsportals@gmail.com`. | `PARTIAL LIVE (5.1 + SEC-02 PASS; 5.2 PENDING OWNER CLICK)` | Automated + Visual |
 | `UAT-00-02` | *Pending BALSONS Tester* | | | | `PENDING LIVE UAT` | |
 | `UAT-01-01` | *Pending BALSONS Tester* | | | | `PENDING LIVE UAT` | |
 | `UAT-01-02` | *Pending BALSONS Tester* | | | | `PENDING LIVE UAT` | |
@@ -86,7 +86,7 @@ Before BALSONS Operations & Management representatives execute UAT inside the 10
 
 | UAT Defect ID | UAT Case | Severity | Summary & Reproduction Steps | Owner | Fix & Regression Evidence | Status |
 |---|---|---|---|---|---|---|
-| *None logged yet* | — | — | *UAT live human walkthrough commencing after Phase 7 readiness release* | — | — | **OPEN LOG READY (`0` defects logged)** |
+| `UAT-DEF-001` | `UAT-00-01` / All `20` HTML UIs | High | Live Google Sheets sidebar open threw `Exception: Malformed HTML content: /** * BalsonsUI ...` because `dist/<portal>/ui_client.js.html` emitted raw JS with `<` / `</span>` without `<script>...</script>` HTML wrapper when parsed by `HtmlService.createHtmlOutputFromFile`. | Engineering | Wrapped `tokens.css.html` & `components.css.html` in `<style>...</style>` and `ui_client.js.html` in `<script>...</script>` in `build-clasp-bundles.js`, updated `includeHtml()` in all `10` `Code.gs` files to unwrap the outer wrapper cleanly, pushed to all `10` QA Apps Script projects (`task-1667`), and retested live in `00_MASTER_CONTROL_QA` (Sidebar CSS/JS/RPC & Correlation ID alert rendered cleanly). | **CLOSED (`00` LIVE RETEST PASS; `01`–`09` PENDING UAT)** |
 
 ---
 

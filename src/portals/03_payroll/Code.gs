@@ -12,7 +12,8 @@ function onOpen() {
 }
 
 function includeHtml(filename) {
-  return HtmlService.createHtmlOutputFromFile(filename).getContent();
+  var html = HtmlService.createHtmlOutputFromFile(filename).getContent();
+  return html.replace(/^\s*<(style|script)[^>]*>\s*/i, '').replace(/\s*<\/(style|script)>\s*$/i, '');
 }
 
 function showPayrollSidebar() {
