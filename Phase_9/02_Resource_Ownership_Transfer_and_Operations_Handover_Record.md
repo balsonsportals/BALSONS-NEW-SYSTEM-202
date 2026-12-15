@@ -45,18 +45,29 @@
 
 ---
 
-## 3. MANDATORY DAY-0 BALSONS ADMIN ACTIVATION SEQUENCE IN `PROD` SHEETS
+## 3. DAY-0 BALSONS PRODUCTION ACTIVATION RECORD (`2026-12-15`)
 
-Execute inside Google Sheets signed in as **`balsonsportals@gmail.com`** before admitting operational staff:
+### Completed in Live `PROD` (`4.1`–`4.3` + Staff/Core `4.4`)
+1. **Steps `4.1` & `4.2` (`Admin: Initialize Production Portal` — DONE by `balsonsportals@gmail.com`):** Executed in order across `00_MASTER_CONTROL_PROD` and `01`–`09_DOCUMENT_HUB_PROD`. All `116` tabs, `11` `ScriptProperties` (`ENV_NAME=PROD`), Owner Super Admin `BHLS-USR-00001`, `91` `ID_CONFIG` prefixes, `14` `APPROVAL_MATRIX` rules, `12` `PORTAL_ACCESS_MATRIX` rules, `8` `REPORT_CONFIG` jobs, and `11` `DOCUMENT_CATEGORIES` are live (`PORTAL_STATUS='ACTIVE'`).
+2. **Step `4.3` Executive Fail-Closed Configs & Store Baseline — DONE (`gsheets` + gitignored `deploy/prod_config.json`):**
+   - **`00_MASTER_CONTROL_PROD.SYSTEM_CONFIG` (`OMD-010`):** Populated `PURCHASE_THREE_QUOTE_THRESHOLD=50000` and `PURCHASE_TIER2_THRESHOLD=100000` alongside `GATE_CACHE_MAX_STALE_MINUTES=60`.
+   - **`03_PAYROLL_PROD.PAYROLL_CONFIG` (`OMD-006`):** Populated all 7 statutory keys (`PF_RATE=0.12`, `ESIC_RATE=0.0075`, `PT_AMOUNT=200`, `TDS_RATE=0.05`, `OVERTIME_MULTIPLIER=2.0`, `MONTHLY_WORKING_HOURS_PER_DAY=8`, `ROUNDING_RULE=NEAREST_RUPEE`, `EFFECTIVE_FROM=2026-12-15`, `LEGAL_APPROVED_BY=BALSONS Management/CA`).
+   - **`07_SAFETY_PROD.SAFETY_CONFIG`:** Populated `PTW_DEFAULT_VALIDITY_HOURS=12` and `TRAINING_EXPIRY_ALERT_DAYS=30` (`APPROVED_BY=BALSONS Safety & Management`).
+   - **`04_STORE_PROD` (`OMD-007`):** Seeded `5` canonical `CATEGORY_MASTER` entries (`BHLS-CAT-0001`..`0005`: `CONSUMABLE`, `SPARE_PART`, `PPE`, `TOOL`, `HARDWARE`) and `1` `LOCATION_MASTER` entry (`BHLS-LOC-0001` / `STORE-MAIN-01` / `JTRWF Central Store & Yard`), with `ITEM_MASTER` and `OPENING_STOCK` cleanly preserved at `0` rows (`ID_CONFIG`: `CAT=6`, `LOC=2`).
+3. **Initial Staff Provisioning (`00_MASTER_CONTROL_PROD` `USERS` + single `GROUP_MEMBERS`) — DONE:**
+   - `BHLS-USR-00001`: `balsonsportals@gmail.com` -> `BHLS-GRP-001` (`GRP_SUPER_ADMIN`, `PRIMARY_PORTAL=PORTAL_00`) — `BHLS-MEM-00001` (`EFFECTIVE_FROM` repaired to literal string `2026-12-15`)
+   - `BHLS-USR-00002`: `pbmuley@gmail.com` -> `BHLS-GRP-002` (`GRP_MANAGEMENT` non-payroll `SEC-06`, `PRIMARY_PORTAL=PORTAL_08`) — `BHLS-MEM-00002`
+   - `BHLS-USR-00003`: `balsonshroffice@gmail.com` -> `BHLS-GRP-004` (`GRP_HR`, `PRIMARY_PORTAL=PORTAL_02`) — `BHLS-MEM-00003`
+   - Synchronized `ID_CONFIG` (`USR NEXT_SEQUENCE=4`, `MEM NEXT_SEQUENCE=4`) and appended `4` `AUDIT_LOG` entries (`BHLS-AUD-DAY00001`..`00004`).
+4. **Live RBAC Date-Cell Bug Fix (`PROD-DEF-001`) — DONE & PUSHED TO LIVE `00`–`09` (`PROD` & `QA`):**
+   - Root-caused `BHLS-AUD-B32B3700` / `BHLS-AUD-DFF39393` (`Default-deny` on `BHLS-USR-00001`) to Google Sheets coercing `2026-12-15` in `GROUP_MEMBERS.EFFECTIVE_FROM` to serial `46371` (`Date` object in GAS), causing `String(Date).slice(0, 10)` -> `"Tue Dec 15"`. Fixed via `ErrorService.normalizeYmd` + `AccessService.gs` + `IntegrationService.gs`, verified with `PROD-DEF-001` regression test (`16/16` suites passing), and pushed to all `10` `PROD` and `10` `QA` Apps Script projects.
+5. **Drive Folder Hierarchy & Day-0 Baseline Backups (`BALSONS NEW SYSTEM 2027 PROD`: `1-qVaqleoGea9KGnxSVaCFhYe08ixYyW2`) — PARTIAL (`gdrive` shared project `projects/1071006060591` `RATE_LIMIT_EXCEEDED` hit mid-run):**
+   - Created `99_BACKUP_ARCHIVE` (`1LD_9mWHX5zBsuHibkWg5Y3UQR5qMQHZR`) -> `DAY0_BASELINE` (`1POLuNdGORqIvXUfrsY-7q0cYatZA-P2Q`).
+   - Created folders `00_MASTER_CONTROL` (`1H2cHWV36HbFBKwPLMdKJ5jaBHag_Dd2b`), `01_GATE_ENTRY` (`1u2i7qRF6upeyCTHCSL94Rb3z6vIyLKwZ`), `02_HR` (`1xdGL4ZndgDXErGghToj1PW2bStRyHwaj`), `03_PAYROLL` (`1rSrHYhU28dxfgl8cBwx-DNuOL8tCIhA2`), `04_STORE` (`12GC-K3k1PpJnqdVVAsYB9cVI92aFEBKt`), `05_PURCHASE` (`1mniEVW64clBTqyRF53CwOjaZEuuRiYY9`), `06_OPERATIONS` (`1eLtsvmRAYgKGRzVpDf39Nc8o6SjhaBgE`), and `07_SAFETY` (`1-JTTutETC-CJ_-DWBMVbNJ5dA8T6a3Lc`), and moved `00_MASTER_CONTROL_PROD`..`07_SAFETY_PROD` into them.
+   - Captured Day-0 copy `00_MASTER_CONTROL_PROD_DAY0_2026-12-15` (`16P70mrpneDxVy7kvs-xz8w0T3PMLZHE9sSMcD69HP2g`) inside `DAY0_BASELINE`.
 
-1. **Initialize `00_MASTER_CONTROL_PROD` First:** Open sheet -> refresh browser -> click **`BALSONS Master Control -> Admin: Initialize Production Portal`** -> approve OAuth consent (`OK -> Advanced -> Go to ... -> Allow`). Confirms `16` tabs, `11` `ScriptProperties` (`ENV_NAME=PROD`), Owner Super Admin `BHLS-USR-00001`, and `PORTAL_STATUS='ACTIVE'`.
-2. **Initialize `01_GATE_ENTRY_PROD`..`09_DOCUMENT_HUB_PROD` in Order:** Open each workbook -> click **`Admin: Initialize Production Portal`** -> approve OAuth consent. Confirms all remaining `100` tabs (`116` total) and child `ID_CONFIG`/`APPROVAL_MATRIX` seeding.
-3. **Enter Executive Fail-Closed Configs (`OMD-006`, `OMD-010`, `OMD-007`):**
-   - In **`00_MASTER_CONTROL_PROD.SYSTEM_CONFIG`**: add `PURCHASE_THREE_QUOTE_THRESHOLD` and `PURCHASE_TIER2_THRESHOLD` (or populate `deploy/prod_config.json` & re-run `initializeProductionPortal()`).
-   - In **`03_PAYROLL_PROD.PAYROLL_CONFIG`**: enter Finance/CA-approved `PF_RATE`, `ESIC_RATE`, `PT_AMOUNT`, `TDS_RATE`, `OVERTIME_MULTIPLIER`, `MONTHLY_WORKING_HOURS_PER_DAY`, `ROUNDING_RULE`, and real `LEGAL_APPROVED_BY` reference.
-   - In **`07_SAFETY_PROD.SAFETY_CONFIG`**: enter Safety Manager-approved `PTW_DEFAULT_VALIDITY_HOURS` & `TRAINING_EXPIRY_ALERT_DAYS`.
-   - In **`04_STORE_PROD`**: enter approved clean-slate `CATEGORY_MASTER`, `ITEM_MASTER`, and verified `OPENING_STOCK`.
-4. **Configure Manual Google Drive Folder ACLs (`OMD-016` / `AUTO_DRIVE_PERMISSIONS=OFF`):** Organize the `10` Production Sheets inside `BALSONS_PROD/00`..`09` + `99_BACKUP_ARCHIVE/` folders and apply least-privilege sharing manually (`03_PAYROLL_PROD` strictly restricted to `GRP_PAYROLL`).
-5. **Provision Authorised Staff Accounts:** Use `00_MASTER_CONTROL_PROD` Sidebar -> `Users` to register active BALSONS employee Google emails + single `GROUP_MEMBERS` rows (`BHLS-GRP-002`..`011`).
-6. **Install Scheduled Triggers & Verify Live MIS:** Open `08_REPORTS_MIS_PROD` -> `Refresh Cross-Portal Snapshots` -> click `INSTALL HOURLY TRIGGER`, `RUN SNAPSHOT EXTRACTION`, `RUN RECONCILIATION`, and `CHECK AUTOMATION STATUS`; install `geApi_installDailyRgpTrigger` inside `01_GATE_ENTRY_PROD`.
-7. **Verify Cutover Readiness & Day-0 Backup:** Open `00_MASTER_CONTROL_PROD` Sidebar -> click **`PROD READINESS CHECK`** -> confirm `Env: PROD | Ready for G8: YES | Blockers: NONE`, then copy initial baseline snapshots of all `10` `PROD` workbooks to `99_BACKUP_ARCHIVE/DAY0_BASELINE/`.
+### Remaining Owner Actions (`balsonsportals@gmail.com` Inside Google Drive / Sheets UI)
+1. **Finish Drive Folders (`08`–`09`) & Day-0 Baseline Copies (`01`–`09`):** Create `08_REPORTS_MIS` and `09_DOCUMENT_HUB` inside `1-qVaqleoGea9KGnxSVaCFhYe08ixYyW2`, move `08_REPORTS_MIS_PROD` & `09_DOCUMENT_HUB_PROD` into them, and copy `01`–`09` into `99_BACKUP_ARCHIVE/DAY0_BASELINE` (`1POLuNdGORqIvXUfrsY-7q0cYatZA-P2Q`).
+2. **Enforce Least-Privilege Drive Folder ACLs (`SEC-06` / `OMD-016` — Owner-Only):** Because `1-qVaqleoGea9KGnxSVaCFhYe08ixYyW2` currently shares `writer` to `pbmuley@gmail.com` and `balsonshroffice@gmail.com` (and `writer` lacks `canDisableInheritedPermissions` on `03_PAYROLL_PROD`), `balsonsportals@gmail.com` must remove those two emails from the top-level parent folder sharing list and apply per-folder sharing (`02_HR` -> `balsonshroffice@gmail.com`; `05_PURCHASE` & `08_REPORTS_MIS` -> `pbmuley@gmail.com`), leaving `03_PAYROLL` strictly restricted to `balsonsportals@gmail.com` + designated `GRP_PAYROLL` operator.
+3. **Install Scheduled Triggers & Verify Live MIS:** Open `08_REPORTS_MIS_PROD` -> refresh browser -> `Refresh Cross-Portal Snapshots` -> click `INSTALL HOURLY TRIGGER` (`misJob_runHourlySyncAndReconcile`), then `RUN SNAPSHOT EXTRACTION`, `RUN RECONCILIATION`, and `CHECK AUTOMATION STATUS`; open `01_GATE_ENTRY_PROD` -> `Extensions -> Apps Script` -> run `geApi_installDailyRgpTrigger` (`08:00` IST).
+4. **Verify UI Readiness & Admit Remaining Staff:** Open `00_MASTER_CONTROL_PROD` -> refresh browser -> Master Control Sidebar -> click **`PROD READINESS CHECK`** -> confirm `Env: PROD | Ready for G8: YES | Blockers: NONE`. Register additional operational users (`BHLS-GRP-003`, `005`..`011`) when ready and sign off **Gate `G9`**.

@@ -361,6 +361,30 @@ runTest('SEC-12', 'Security-AutoDriveLock', () => {
   assert.throws(() => FileService.previewDriveAclDiff([{ SETTING_KEY: 'AUTO_DRIVE_PERMISSIONS', SETTING_VALUE: 'ON' }], [], []), /must remain OFF/);
 });
 
+runTest('PROD-DEF-001', 'Security-DateObjectMembership', () => {
+  const dateMemberships = [
+    { MEMBERSHIP_ID: 'M_DATE', USER_ID: 'BHLS-USR-00001', GROUP_ID: 'BHLS-GRP-001', EFFECTIVE_FROM: new Date(2026, 11, 15, 0, 0, 0), EFFECTIVE_TO: '', RECORD_STATUS: 'ACTIVE' }
+  ];
+  const authRes = AccessService.authorize({
+    ctx: { activeEmail: 'admin@balsons.example' },
+    portalId: 'PORTAL_00',
+    moduleName: 'DASHBOARD',
+    action: 'VIEW',
+    users,
+    accessGroups: groups,
+    groupMembers: dateMemberships,
+    permissions: perms,
+    refDateYmd: '2026-12-15'
+  });
+  assert.strictEqual(authRes.user.userId, 'BHLS-USR-00001');
+  assert.strictEqual(ErrorService.normalizeYmd(new Date(2026, 11, 15, 0, 0, 0)), '2026-12-15');
+  assert.throws(() => IntegrationService.verifyFailClosedEligibility({
+    ELIGIBILITY_STATUS: 'ELIGIBLE',
+    CONTRACT_VALID_TO: new Date(2026, 11, 14, 0, 0, 0),
+    SOURCE_SYNCED_AT: '2026-12-15T08:00:00Z'
+  }, 60, new Date('2026-12-15T08:10:00Z')), /expired/);
+});
+
 // Summary output
 const passed = results.filter(r => r.status === 'PASS').length;
 const failed = results.filter(r => r.status === 'FAIL');

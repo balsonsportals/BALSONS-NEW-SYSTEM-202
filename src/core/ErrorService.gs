@@ -131,13 +131,38 @@ var ErrorService = (function () {
     }
   }
 
+  /**
+   * Normalizes a Google Sheets Date serial object or ISO string to YYYY-MM-DD.
+   * Prevents JS String(new Date()).slice(0, 10) returning "Tue Dec 15" on Sheets Date cells.
+   * @param {*} val
+   * @param {string=} fallback
+   * @return {string}
+   */
+  function normalizeYmd(val, fallback) {
+    if (val === null || val === undefined || val === '') {
+      return fallback === undefined ? '' : fallback;
+    }
+    if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
+      if (typeof Utilities !== 'undefined' && Utilities && typeof Utilities.formatDate === 'function' &&
+          typeof Session !== 'undefined' && Session && typeof Session.getScriptTimeZone === 'function') {
+        return Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      }
+      var y = val.getFullYear();
+      var m = String(val.getMonth() + 1);
+      var d = String(val.getDate());
+      return y + '-' + (m.length < 2 ? '0' + m : m) + '-' + (d.length < 2 ? '0' + d : d);
+    }
+    return String(val).slice(0, 10);
+  }
+
   return {
     ERROR_CATALOG: ERROR_CATALOG,
     createCorrelationId: createCorrelationId,
     createAppError: createAppError,
     ok: ok,
     fail: fail,
-    executeSafely: executeSafely
+    executeSafely: executeSafely,
+    normalizeYmd: normalizeYmd
   };
 })();
 

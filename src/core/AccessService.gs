@@ -44,8 +44,8 @@ var AccessService = (function () {
     for (var i = 0; i < (groupMembers || []).length; i++) {
       var m = groupMembers[i];
       if (!m || m.USER_ID !== userId || String(m.RECORD_STATUS || 'ACTIVE') !== 'ACTIVE') { continue; }
-      var from = String(m.EFFECTIVE_FROM || '1900-01-01').slice(0, 10);
-      var to = m.EFFECTIVE_TO ? String(m.EFFECTIVE_TO).slice(0, 10) : '9999-12-31';
+      var from = _ErrorSvcAcc.normalizeYmd(m.EFFECTIVE_FROM, '1900-01-01');
+      var to = _ErrorSvcAcc.normalizeYmd(m.EFFECTIVE_TO, '9999-12-31');
       if (today >= from && today <= to && activeGroupMap[m.GROUP_ID]) {
         groupIds[m.GROUP_ID] = true;
         groupCodes[activeGroupMap[m.GROUP_ID]] = true;

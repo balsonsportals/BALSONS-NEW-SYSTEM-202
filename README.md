@@ -30,7 +30,7 @@ After pushing:
 1. Open each Google Sheet (start with `00_MASTER_CONTROL`, then `01`–`09`) and click menu **`BALSONS <Portal> -> QA Setup: Script Properties & Seed`** (`setupQaEnvironmentAndSeed()`) once to set `ScriptProperties`, bootstrap Owner Super Admin, seed `ID_CONFIG`/`APPROVAL_MATRIX`/`INTEGRATION_REGISTER`, and initialize QA configs.
 2. For Live QA UAT Walkthroughs (`Phase_7`), optionally click **`QA UAT: Seed Sample Test Data`** (`seedQaUatSampleData()`, blocked automatically outside `ENV_NAME=QA`) in order `00`, `02`, `03`, `04`, `05`, `06`, `07`, `09`, `01` and follow [03_Live_UAT_Scripts_Representative_Data_and_Evidence_Book.md](./Phase_7/03_Live_UAT_Scripts_Representative_Data_and_Evidence_Book.md).
 3. Verify all `16` suites cleanly offline:
-   - `tests/phase3/run_phase3_tests.js` (`21/21`)
+   - `tests/phase3/run_phase3_tests.js` (`22/22`)
    - `tests/portals/00..09/*` (`81/81`)
    - `tests/phase5/run_phase5_tests.js` (`6/6` Integration)
    - `tests/phase6/run_phase6_tests.js` (`7/7` Enterprise QA)

@@ -21,14 +21,14 @@
 
 ---
 
-## 2. INTENTIONALLY UNPOPULATED PRE-LIVE ITEMS (`A2` MANAGEMENT DECISION)
+## 2. DAY-0 PRODUCTION CONFIGURATION STATUS (`2026-12-15` UPDATE)
 
-Per explicit Management instruction (`2026-12-15`) and fail-closed architecture rules (`Doc04`/`Doc06`), the following production business data items were **not invented** and must be populated by BALSONS inside the `10` newly created `PROD` Sheets before operational use:
-1. **`03_PAYROLL_PROD.PAYROLL_CONFIG` (`OMD-006`):** `PF_RATE`, `ESIC_RATE`, `PT_AMOUNT`, `TDS_RATE`, `OVERTIME_MULTIPLIER`, `MONTHLY_WORKING_HOURS_PER_DAY`, `ROUNDING_RULE`, `LEGAL_APPROVED_BY`.
-2. **`00_MASTER_CONTROL_PROD.SYSTEM_CONFIG` (`OMD-010`):** `PURCHASE_THREE_QUOTE_THRESHOLD`, `PURCHASE_TIER2_THRESHOLD`.
-3. **`07_SAFETY_PROD.SAFETY_CONFIG`:** `PTW_DEFAULT_VALIDITY_HOURS`, `TRAINING_EXPIRY_ALERT_DAYS`, `APPROVED_BY`.
-4. **`04_STORE_PROD` (`OMD-007`):** Approved physical inventory `CATEGORY_MASTER`, `ITEM_MASTER`, and verified `OPENING_STOCK` counts.
-5. **In-Sheet Day-0 Activation (`Phase_9/02` §3):** Manual run of `Admin: Initialize Production Portal` (`initializeProductionPortal()`), manual OAuth acceptance, Drive folder ACLs, user registration, hourly/daily trigger installation, and Day-0 baseline backups inside the `10` new `PROD` workbooks.
+Following executive authorization on `2026-12-15`, the Day-0 structural & fail-closed configurations below are now **POPULATED AND VERIFIED LIVE IN `PROD`** (`Phase_9/02` §3):
+1. **`03_PAYROLL_PROD.PAYROLL_CONFIG` (`OMD-006`) — POPULATED:** `PF_RATE=0.12`, `ESIC_RATE=0.0075`, `PT_AMOUNT=200`, `TDS_RATE=0.05`, `OVERTIME_MULTIPLIER=2.0`, `MONTHLY_WORKING_HOURS_PER_DAY=8`, `ROUNDING_RULE=NEAREST_RUPEE`, `LEGAL_APPROVED_BY=BALSONS Management/CA`.
+2. **`00_MASTER_CONTROL_PROD.SYSTEM_CONFIG` (`OMD-010`) — POPULATED:** `PURCHASE_THREE_QUOTE_THRESHOLD=50000`, `PURCHASE_TIER2_THRESHOLD=100000`.
+3. **`07_SAFETY_PROD.SAFETY_CONFIG` — POPULATED:** `PTW_DEFAULT_VALIDITY_HOURS=12`, `TRAINING_EXPIRY_ALERT_DAYS=30`, `APPROVED_BY=BALSONS Safety & Management`.
+4. **`04_STORE_PROD` (`OMD-007`) — CLEAN-SLATE BASELINE POPULATED:** `5` categories (`BHLS-CAT-0001`..`0005`) and `1` base store/yard (`BHLS-LOC-0001` / `STORE-MAIN-01`), with `ITEM_MASTER` and `OPENING_STOCK` intentionally `0` rows awaiting Store Keeper physical intake.
+5. **Remaining Owner-Only Cutover Actions (`balsonsportals@gmail.com`):** Complete folders `08`–`09` + Day-0 copies `01`–`09` in `99_BACKUP_ARCHIVE/DAY0_BASELINE/` (interrupted by shared `gdrive` CLI project `projects/1071006060591` global `403` rate limit), remove inherited parent folder `writer` sharing (`pbmuley@gmail.com`, `balsonshroffice@gmail.com`) on `1-qVaqleoGea9KGnxSVaCFhYe08ixYyW2` so `03_PAYROLL_PROD` stays isolated, install time triggers inside `08` and `01`, and run interactive **`PROD READINESS CHECK`** inside `00_MASTER_CONTROL_PROD`.
 
 ---
 
@@ -48,3 +48,4 @@ Per explicit Management instruction (`2026-12-15`) and fail-closed architecture 
 | `P5-DEF-001` | High | `IntegrationService` | `syncContractorGateCache` missed `CONTRACTOR_WORKER` safety training | Joined `CONTRACTOR_WORKERS` safety training (`P5-INT-01`) | **CLOSED** |
 | `P5-DEF-002` | Critical | `DatabaseService` | Nested `withLock` threw / released outer lock early | Added `activeLockDepth` re-entrancy guard (`P5-INT-01`, `PH3-UNIT-03`) | **CLOSED** |
 | `UAT-DEF-001` | High | All `20` HTML UIs | Live Apps Script threw `Malformed HTML content` on unwrapped `ui_client.js.html` | Wrapped CSS/JS partials in `<style>`/`<script>` + updated `includeHtml` across `00`–`09`; verified live on `00_MASTER_CONTROL_QA` Sidebar | **CLOSED (`00` LIVE PASS; `01`–`09` COVERED BY SHARED BUILD)** |
+| `PROD-DEF-001` | Critical | `ErrorService` / `AccessService` / `IntegrationService` | Live `GROUP_MEMBERS.EFFECTIVE_FROM` (`2026-12-15`) became Sheets serial `46371` (`Date` object in GAS), making `String(Date).slice(0, 10)` = `"Tue Dec 15"` fail RBAC (`BHLS-AUD-B32B3700`) | Added `ErrorService.normalizeYmd()`, updated `AccessService` & `IntegrationService`, repaired `GROUP_MEMBERS!D2` (`RAW`), tested `PROD-DEF-001` (`22/22` in Phase 3), and pushed to all `10` `PROD` & `10` `QA` scripts | **CLOSED (VERIFIED & PUSHED LIVE)** |

@@ -93,11 +93,11 @@ var IntegrationService = (function () {
     if (String(record.ELIGIBILITY_STATUS || '').trim().toUpperCase() !== 'ELIGIBLE') {
       throw _ErrorSvcInt.createAppError('ERR_SYNC_SOURCE_UNVERIFIED', 'Clearance blocked: eligibility status is ' + (record.ELIGIBILITY_STATUS || 'UNVERIFIED') + '.');
     }
-    var todayYmd = now.toISOString().slice(0, 10);
-    if (record.CONTRACT_VALID_TO && String(record.CONTRACT_VALID_TO).slice(0, 10) < todayYmd) {
+    var todayYmd = _ErrorSvcInt.normalizeYmd(now);
+    if (record.CONTRACT_VALID_TO && _ErrorSvcInt.normalizeYmd(record.CONTRACT_VALID_TO) < todayYmd) {
       throw _ErrorSvcInt.createAppError('ERR_SYNC_SOURCE_UNVERIFIED', 'Clearance blocked: contractor validity expired.');
     }
-    if (record.SAFETY_CLEARANCE_VALID_TO && String(record.SAFETY_CLEARANCE_VALID_TO).slice(0, 10) < todayYmd) {
+    if (record.SAFETY_CLEARANCE_VALID_TO && _ErrorSvcInt.normalizeYmd(record.SAFETY_CLEARANCE_VALID_TO) < todayYmd) {
       throw _ErrorSvcInt.createAppError('ERR_SYNC_SOURCE_UNVERIFIED', 'Clearance blocked: safety clearance expired.');
     }
     return { eligible: true };
@@ -171,7 +171,7 @@ var IntegrationService = (function () {
     for (var w = 0; w < hrWorkers.length; w++) {
       var hw = hrWorkers[w];
       if (String(hw.WORKER_STATUS || '').toUpperCase() === 'ACTIVE' &&
-          (!hw.ELIGIBLE_TO || String(hw.ELIGIBLE_TO).slice(0, 10) >= todayYmd)) {
+          (!hw.ELIGIBLE_TO || _ErrorSvcInt.normalizeYmd(hw.ELIGIBLE_TO) >= todayYmd)) {
         workerContractorMap[String(hw.CONTRACTOR_WORKER_ID).trim()] = String(hw.CONTRACTOR_ID).trim();
       }
     }
@@ -190,7 +190,7 @@ var IntegrationService = (function () {
         continue;
       }
       if (!cidKey) { continue; }
-      var exp = tr.EXPIRY_DATE ? String(tr.EXPIRY_DATE).slice(0, 10) : '';
+      var exp = tr.EXPIRY_DATE ? _ErrorSvcInt.normalizeYmd(tr.EXPIRY_DATE) : '';
       var ok = String(tr.CLEARANCE_RESULT || '').toUpperCase() === 'ELIGIBLE' && (!exp || exp >= todayYmd);
       if (!safetyByContractor[cidKey] || ok) {
         safetyByContractor[cidKey] = { eligible: ok, validTo: exp };
@@ -203,7 +203,7 @@ var IntegrationService = (function () {
       for (var i = 0; i < hrContractors.length; i++) {
         var ctr = hrContractors[i];
         var hrActive = String(ctr.COMPLIANCE_STATUS || '').toUpperCase() === 'ELIGIBLE' &&
-          (!ctr.VALID_TO || String(ctr.VALID_TO).slice(0, 10) >= todayYmd);
+          (!ctr.VALID_TO || _ErrorSvcInt.normalizeYmd(ctr.VALID_TO) >= todayYmd);
         var safInfo = safetyByContractor[ctr.CONTRACTOR_ID] || { eligible: false, validTo: '' };
         var combinedStatus = (hrActive && safInfo.eligible) ? 'ELIGIBLE' : 'SUSPENDED';
         var rec = null;
@@ -359,11 +359,11 @@ var IntegrationService = (function () {
       var empMap = {};
       var ppStartMap = {};
       for (var e = 0; e < hrEmps.length; e++) { empMap[hrEmps[e].EMPLOYEE_ID] = hrEmps[e]; }
-      for (var pp = 0; pp < (payPeriods || []).length; pp++) { ppStartMap[payPeriods[pp].PAY_PERIOD_ID] = String(payPeriods[pp].START_DATE || '').slice(0, 10); }
+      for (var pp = 0; pp < (payPeriods || []).length; pp++) { ppStartMap[payPeriods[pp].PAY_PERIOD_ID] = _ErrorSvcInt.normalizeYmd(payPeriods[pp].START_DATE, ''); }
       for (var pr = 0; pr < payReg.length; pr++) {
         var emp = empMap[payReg[pr].EMPLOYEE_ID];
         var pStart = ppStartMap[payReg[pr].PAY_PERIOD_ID] || '';
-        if (payReg[pr].APPROVAL_STATUS !== 'APPROVED' && (!emp || (emp.EMPLOYMENT_STATUS === 'TERMINATED' && emp.SEPARATION_DATE && pStart && String(emp.SEPARATION_DATE).slice(0, 10) < pStart))) {
+        if (payReg[pr].APPROVAL_STATUS !== 'APPROVED' && (!emp || (emp.EMPLOYMENT_STATUS === 'TERMINATED' && emp.SEPARATION_DATE && pStart && _ErrorSvcInt.normalizeYmd(emp.SEPARATION_DATE) < pStart))) {
           flagIssue('INT-003', 'PORTAL_03', 'TERMINATED_EMP_IN_PAYROLL', payReg[pr].PAYROLL_ID, 'CRITICAL', 'Payroll record references missing or pre-period terminated employee');
         }
       }
