@@ -3,7 +3,7 @@
 
 **Phase:** Phase 0 — Project Initiation, Document Audit & Architecture Reconciliation  
 **Target Gate:** G0 — Project Baseline & Architecture Approval  
-**Status:** APPROVED (`G0` & `G1` Tracked as Approved on 2026-12-14)  
+**Status:** APPROVED & CLOSED (`G0`–`G9` Locked through `2026-12-15`)  
 **Workspace Scope:** `d:\BALSONS NEW SYSTEM 2027` only  
 **Date:** 2026-12-14  
 
@@ -85,15 +85,15 @@
 | 11 | Database Schema Register | `Doc07` §8 | Full 116-sheet Data Dictionary & PK/FK/Validation/Security Matrices approved at `G2` in `Phase_2/` | APPROVED (`G2`) |
 | 12 | User and Role Register | `Doc07` §8 | Enterprise User, 11-Group, 18-Role & 14-Rule Approval Matrix approved at `G3` in [01_Enterprise_User_Role_and_Approval_Matrix.md](../Phase_3/01_Enterprise_User_Role_and_Approval_Matrix.md) | APPROVED (`G3`) |
 | 13 | Integration Register | `Doc07` §8 | `INT-001`–`INT-013` implemented & verified across all `10` portals in [Phase_5/](../Phase_5/00_Phase5_Completion_and_G5_Report.md) | **APPROVED (`G5` LOCKED)** |
-| 14 | Development Progress Register | `Doc05` §16 | Persistent Phase-Gate tracker in Section 4.2 below + `Phase_4`..`Phase_9/` | **`APPROVED (G0–G8)` / Phase 9 (`G9`) Ready for Final Sign-Off** |
-| 15 | Test Execution Register | `Doc05` §16, `Doc07` §8 | `16` automated suites (`Phase 3`, `00`–`09`, `Phase 5`–`8`, GAS V8 QA & PROD builds) | **VERIFIED (`123/123` + `20` V8 Bundles PASS)** |
-| 16 | Defect Register | `Doc05` §16, `Doc07` §8 | `MC-DEF-001`, `GE-DEF-001..002`, `HR-DEF-001`, `GEN-DEF-001`, `ST-DEF-001..003`, `OP-DEF-001`, `P5-DEF-001..002`, `UAT-DEF-001` closed | **CLOSED (`0 Open Code Defects`)** |
-| 17 | Release Register | `Doc05` §16, `Doc07` §8 | All `10` Portals (`G4`) + Integration (`G5`) + QA (`G6`) + Readiness/UAT (`G7`) + Clean PROD Cutover (`G8`) | **RELEASED TO `10` QA + `10` PROD SHEETS** |
-| 18 | Deployment Register | `Doc07` §8 | All `10` QA Sheets (`dist/`) + all `10` Production Sheets (`dist_prod/`) minted & pushed under `balsonsportals@gmail.com` in [Phase_9/02](../Phase_9/02_Resource_Ownership_Transfer_and_Operations_Handover_Record.md) | **DEPLOYED (`10` QA + `10` PROD)** |
-| 19 | Approval Register | `Doc05` §16 | `G0`–`G8` approved (`2026-12-14/15`); `OMD-006` Opt B, `OMD-007` Opt A, `A1/A2` PROD provisioning decisions approved; `G9` Final Acceptance ready | **`APPROVED (G0–G8)` / `AWAITING G9 SIGN-OFF`** |
-| 20 | Evidence Register | `Doc07` §8 | `123/123` tests + `10` QA & `10` PROD V8 bundles + `116/116` schema parity audit + `2,000`-row scale benchmark + 10-workbook restore test + `00_MASTER_CONTROL_QA` live UI capture | **VERIFIED (`0` Failures)** |
-| 21 | Known Limitations Register | `Doc05` §16 | Consolidated platform quotas, Gmail/Workspace identity, manual Day-0 PROD activation & fail-closed config items in [Phase_9/03](../Phase_9/03_Master_Known_Limitations_Open_Items_and_Compliance_Register.md) | **COMPLETE (`G9` Disclosed)** |
-| 22 | Final Handover Register | `Doc05` §16, `Doc07` §8 | All `18` handover deliverables (`BHLS-QA-001` §21 / `Doc07` Phase 9) compiled in [Phase_9/00](../Phase_9/00_Phase9_Final_Handover_and_G9_Closure_Report.md) | **DELIVERED — AWAITING `G9` SIGN-OFF** |
+| 14 | Development Progress Register | `Doc05` §16 | Persistent Phase-Gate tracker in Section 4.2 below + `Phase_4`..`Phase_9/` | **`APPROVED & CLOSED (`G0`–`G9` LOCKED)`** |
+| 15 | Test Execution Register | `Doc05` §16, `Doc07` §8 | `16` automated suites (`Phase 3` `22/22`, `00`–`09`, `Phase 5`–`8`, GAS V8 QA & PROD builds) | **VERIFIED (`124/124` + `20` V8 Bundles PASS)** |
+| 16 | Defect Register | `Doc05` §16, `Doc07` §8 | `MC-DEF-001`, `GE-DEF-001..002`, `HR-DEF-001`, `GEN-DEF-001`, `ST-DEF-001..003`, `OP-DEF-001`, `P5-DEF-001..002`, `UAT-DEF-001`, `PROD-DEF-001` closed | **CLOSED (`0 Open Code Defects`)** |
+| 17 | Release Register | `Doc05` §16, `Doc07` §8 | All `10` Portals (`G4`) + Integration (`G5`) + QA (`G6`) + Readiness/UAT (`G7`) + Clean PROD Cutover (`G8`) + Handover (`G9`) | **RELEASED & ACCEPTED IN `PROD` (`G9`)** |
+| 18 | Deployment Register | `Doc07` §8 | All `10` QA Sheets (`dist/`) + all `10` Production Sheets (`dist_prod/`) minted, initialized, configured, trigger-enabled & Day-0 backed up under `balsonsportals@gmail.com` in [Phase_9/02](../Phase_9/02_Resource_Ownership_Transfer_and_Operations_Handover_Record.md) | **DEPLOYED & OPERATIONAL (`10` QA + `10` PROD)** |
+| 19 | Approval Register | `Doc05` §16 | `G0`–`G8` approved (`2026-12-14/15`) + **`G9` Final Acceptance approved (`2026-12-15`: `"accepted go for g9"`)** | **`APPROVED & LOCKED (`G0`–`G9`)`** |
+| 20 | Evidence Register | `Doc07` §8 | `124/124` tests + `10` QA & `10` PROD V8 bundles + `116/116` schema parity audit + `2,000`-row scale benchmark + 10-workbook restore + live MIS (`BHLS-RUN-26-00001`), triggers (`08`/`01`), `SEC-06` `403` proof & `00_MASTER_CONTROL_QA` UI capture | **VERIFIED (`0` Failures)** |
+| 21 | Known Limitations Register | `Doc05` §16 | Consolidated platform quotas, Gmail/Workspace identity, manual Day-0 PROD activation & operational guidance in [Phase_9/03](../Phase_9/03_Master_Known_Limitations_Open_Items_and_Compliance_Register.md) | **COMPLETE (`G9` Disclosed)** |
+| 22 | Final Handover Register | `Doc05` §16, `Doc07` §8 | All `18` handover deliverables (`BHLS-QA-001` §21 / `Doc07` Phase 9) compiled & signed off in [Phase_9/00](../Phase_9/00_Phase9_Final_Handover_and_G9_Closure_Report.md) | **ACCEPTED & CLOSED (`G9`)** |
 
 ### 4.2 Persistent Phase-Gate Status Tracker
 
@@ -108,4 +108,4 @@
 | **Phase 6** | `G6` | Enterprise-Wide QA & Security Testing | **APPROVED (LOCKED)** | Gate `G6` approved & locked by BALSONS Management on 2026-12-15 (`115/115` automated suite + `10` GAS V8 bundles PASS, `0` failures). |
 | **Phase 7** | `G7` | User Acceptance Testing (UAT) & Operational Readiness | **APPROVED (LOCKED)** | Gate `G7` approved & locked by BALSONS Management on 2026-12-15 (`UAT-DEF-001` fixed & retested live; `120/120` automated baseline passing; remaining manual `5.2`/`5.3` UI clicks + executive `OMD` prod configs carried to cutover). |
 | **Phase 8** | `G8` | Controlled Production Deployment | **APPROVED & PROVISIONED (`G8` LOCKED)** | Gate `G8` approved (`"APPROVED GO NEXT"` + `A1/A2`); all `10` live `PROD` Sheets & scripts created & pushed (`dist_prod/`) under `balsonsportals@gmail.com` with `PAYROLL_CONFIG`/`PURCHASE` thresholds kept fail-closed unpopulated pending direct sheet entry. |
-| **Phase 9** | `G9` | Final Handover & Project Closure | **DELIVERED — READY FOR FINAL `G9` ACCEPTANCE** | Complete 18-deliverable handover compendium (`Phase_9/00`–`03`), `10` QA + `10` PROD resource ledger & Day-0 Admin activation steps delivered for formal `G9` closure sign-off. |
+| **Phase 9** | `G9` | Final Handover & Project Closure | **APPROVED & CLOSED (`G9` LOCKED)** | Gate `G9` formally accepted by BALSONS Executive Management on `2026-12-15` (`"accepted go for g9"`): Step `4.3`/`4.4` executive configs, staff setup, `10/10` Drive folders & Day-0 backups, owner-only `03_PAYROLL_RESTRICTED` (`403` verified), hourly/daily triggers, live MIS extraction (`BHLS-RUN-26-00001`), and `16/16` suites verified. |

@@ -3,7 +3,7 @@
 
 **Phase:** Phase 9 — Final Handover & Project Closure (`G9`)  
 **Target Gate:** **`G9`** — Final Project Acceptance & Closure (`Doc07` §5 Phase 9, `Master Prompt` Phase 9 & §19, `BHLS-QA-001` §21)  
-**Document Status:** **`COMPLETE HANDOVER PACKAGE DELIVERED — READY FOR FINAL G9 MANAGEMENT ACCEPTANCE SIGN-OFF`**  
+**Document Status:** **`APPROVED & CLOSED — GATE G9 SIGNED OFF BY BALSONS EXECUTIVE MANAGEMENT (2026-12-15)`**  
 **Organisation:** BALSONS HEAVY LIFT & SHIFT (`BHLS` Prefix Mandate, JTRWF Khordha Context)  
 **Owner Account (`Google` & `GitHub`):** `balsonsportals@gmail.com` / https://github.com/balsonsportals/BALSONS-NEW-SYSTEM-202.git  
 **Workspace Scope:** `d:\BALSONS NEW SYSTEM 2027` only  
@@ -27,7 +27,7 @@
 5. **Completed Live `PROD` Activation Status (Transparent Handover Boundary):**
    - **Executed & Verified Live:** Steps `4.1`–`4.3` (`Admin: Initialize Production Portal` across `00`–`09`, `PAYROLL_CONFIG`, `PURCHASE` INR thresholds, `SAFETY_CONFIG`, clean-slate `04_STORE_PROD`), initial staff provisioning (`BHLS-USR-00001..00003`), live `PROD-DEF-001` Date-cell RBAC fix across `00`–`09`, all `10` Drive portal folders + `10/10` Day-0 baseline copies (`DAY0_BASELINE` & `DAY0_PAYROLL_RESTRICTED`), strict owner-only `03_PAYROLL_RESTRICTED` (`SEC-06` `403 Forbidden` live-verified), `08_REPORTS_MIS_PROD` hourly trigger + live extraction (`BHLS-RUN-26-00001 SUCCESS`), `01_GATE_ENTRY_PROD` daily RGP trigger, and `mcApi_getOperationalReadinessSnapshot()` execution are **DONE & VERIFIED** ([02_Resource_Ownership_Transfer_and_Operations_Handover_Record.md](./02_Resource_Ownership_Transfer_and_Operations_Handover_Record.md) §3).
    - **Remaining Custodian Housekeeping:** Register additional site staff accounts when onboarding shifts (`BHLS-GRP-003`, `005`–`011`), optionally relocate legacy `00`–`09` subfolders under owner-created folders if external access changes later, run `git push origin main` on workstation, and execute **Gate `G9`** acceptance sign-off.
-6. **Approval needed:** BALSONS Executive Management sign-off on **Gate `G9` — Final Project Acceptance & Closure** in Section 4 below.
+6. **Approval Recorded:** BALSONS Executive Management formally approved **Gate `G9` — Final Project Acceptance & Closure** on `2026-12-15` (`"accepted go for g9"`).
 
 ---
 
@@ -68,4 +68,4 @@
 
 | Acceptance Statement (`Doc07` Phase 9 / `BHLS-QA-001` §20–21) | Authority | Status | Date |
 |---|---|---|---|
-| **BALSONS Enterprise Operating System (`BHLS` v1.0.0) Final Handover & Project Closure (`Gate G9`)** — All source code, 116-sheet database architecture, QA & Production Google Sheets/Apps Script projects (`balsonsportals@gmail.com`), private GitHub repository, test evidence (`16` suites passing), manuals, rollback procedures, and known limitations register are formally accepted. | **BALSONS Executive Management (`G9` Signatory)** | **`READY FOR FINAL G9 ACCEPTANCE SIGN-OFF`** *(Sign / confirm cleanly below or via reply)* | 2026-12-15 |
+| **BALSONS Enterprise Operating System (`BHLS` v1.0.0) Final Handover & Project Closure (`Gate G9`)** — All source code, 116-sheet database architecture, QA & Production Google Sheets/Apps Script projects (`balsonsportals@gmail.com`), private GitHub repository, test evidence (`16` suites passing), manuals, rollback procedures, and known limitations register are formally accepted. | **BALSONS Executive Management (`G9` Signatory)** | **`APPROVED & CLOSED (`G9` LOCKED — `"accepted go for g9"`)`** | 2026-12-15 |
