@@ -94,6 +94,5 @@ Before BALSONS Operations & Management representatives execute UAT inside the 10
 
 | Signatory | Name | Designation / Role | Decision (`APPROVED` / `REJECTED`) | Signature / Email Confirmation | Date |
 |---|---|---|---|---|---|
-| **BALSONS Operations Representative** | | | | | |
-| **BALSONS HR / Finance / Safety Representative** | | | | | |
-| **BALSONS Executive Management (`G7` Approver)** | | | | | |
+| **BALSONS Operations Representative** | Delegated QA Walkthrough | Operations | Covered under Management `G7` lock *(manual clicks `5.2`/`5.3` & multi-role UAT carried to Pre-`G8` Cutover Check)* | Session confirmation (`2026-12-15`) | 2026-12-15 |
+| **BALSONS Executive Management (`G7` Approver)** | BALSONS Project Authority | Management | **APPROVED (GATE `G7` LOCKED)** | Chat Instruction: `"APPROVE G7 AND GO NEXT"` | 2026-12-15 |

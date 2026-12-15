@@ -8,7 +8,9 @@
 
 # Generated Google Apps Script deploy bundles (rebuilt by scripts/build-clasp-bundles.js)
 dist/
+dist_prod/
 build/
+deploy/prod_config.json
 
 # Node / OS / Editor scratch artifacts
 node_modules/

@@ -129,6 +129,125 @@ function transformGsForAppsScript(source) {
   return transformed;
 }
 
+function isPlaceholderRow(row) {
+  return /REPLACE_WITH|QA_SANDBOX/i.test(JSON.stringify(row || {}));
+}
+
+function buildStructuralPortalData(portalCfg) {
+  if (portalCfg.portalCode === '00_MASTER_CONTROL') {
+    return {
+      integrations: [
+        { INTERFACE_ID: 'INT-001', SOURCE_PORTAL: 'PORTAL_00', TARGET_PORTAL: 'ALL_PORTALS', EXCHANGED_FIELDS: '["USER_ID","GROUP_ID","ROLE_ID","PORTAL_ID","ID_CONFIG","LOOKUP_MASTER"]', SYNC_MODE: 'LIVE_READ', FAIL_CLOSED: true, MAX_STALE_MINUTES: 1, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-002', SOURCE_PORTAL: 'PORTAL_02', TARGET_PORTAL: 'PORTAL_01', EXCHANGED_FIELDS: '["EMPLOYEE_ID","EMPLOYEE_NAME","DEPARTMENT_ID","EMPLOYMENT_STATUS","CONTRACTOR_ID"]', SYNC_MODE: 'LIVE_READ', FAIL_CLOSED: true, MAX_STALE_MINUTES: 60, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-003', SOURCE_PORTAL: 'PORTAL_02', TARGET_PORTAL: 'PORTAL_03', EXCHANGED_FIELDS: '["EMPLOYEE_ID","EMPLOYEE_NAME","EMPLOYMENT_TYPE","DATE_OF_JOINING","EMPLOYMENT_STATUS"]', SYNC_MODE: 'LIVE_READ', FAIL_CLOSED: true, MAX_STALE_MINUTES: 60, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-004', SOURCE_PORTAL: 'PORTAL_02', TARGET_PORTAL: 'PORTAL_04', EXCHANGED_FIELDS: '["EMPLOYEE_ID","EMPLOYEE_NAME","DEPARTMENT_ID","EMPLOYMENT_STATUS"]', SYNC_MODE: 'LIVE_READ', FAIL_CLOSED: true, MAX_STALE_MINUTES: 60, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-005', SOURCE_PORTAL: 'PORTAL_02', TARGET_PORTAL: 'PORTAL_06', EXCHANGED_FIELDS: '["EMPLOYEE_ID","EMPLOYEE_NAME","DESIGNATION_ID","EMPLOYMENT_STATUS"]', SYNC_MODE: 'LIVE_READ', FAIL_CLOSED: true, MAX_STALE_MINUTES: 60, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-006', SOURCE_PORTAL: 'PORTAL_07', TARGET_PORTAL: 'PORTAL_01', EXCHANGED_FIELDS: '["PERSON_ID","CLEARANCE_RESULT","EXPIRY_DATE"]', SYNC_MODE: 'LIVE_READ', FAIL_CLOSED: true, MAX_STALE_MINUTES: 15, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-007', SOURCE_PORTAL: 'PORTAL_04', TARGET_PORTAL: 'PORTAL_05', EXCHANGED_FIELDS: '["ITEM_ID","ITEM_CODE","ITEM_NAME","UNIT_OF_MEASURE","AVAILABLE_STOCK"]', SYNC_MODE: 'LIVE_READ', FAIL_CLOSED: false, MAX_STALE_MINUTES: 1440, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-008', SOURCE_PORTAL: 'PORTAL_05', TARGET_PORTAL: 'PORTAL_04', EXCHANGED_FIELDS: '["PO_ID","VENDOR_ID","EXPECTED_DELIVERY_DATE","ITEMS_QTY"]', SYNC_MODE: 'EVENT_PUSH', FAIL_CLOSED: true, MAX_STALE_MINUTES: 60, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-009', SOURCE_PORTAL: 'PORTAL_04', TARGET_PORTAL: 'PORTAL_01', EXCHANGED_FIELDS: '["GATE_PASS_ID","PO_ID","DISPATCH_REF"]', SYNC_MODE: 'EVENT_PUSH', FAIL_CLOSED: true, MAX_STALE_MINUTES: 30, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-010', SOURCE_PORTAL: 'PORTAL_06', TARGET_PORTAL: 'PORTAL_07', EXCHANGED_FIELDS: '["AREA_ID","WORK_ORDER_ID","EQUIPMENT_ID"]', SYNC_MODE: 'LIVE_READ', FAIL_CLOSED: true, MAX_STALE_MINUTES: 60, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-011', SOURCE_PORTAL: 'PORTAL_07', TARGET_PORTAL: 'PORTAL_06', EXCHANGED_FIELDS: '["PERMIT_ID","AREA_ID","PERMIT_STATUS","VALID_FROM","VALID_TO"]', SYNC_MODE: 'LIVE_READ', FAIL_CLOSED: true, MAX_STALE_MINUTES: 5, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-012', SOURCE_PORTAL: 'PORTAL_01..07', TARGET_PORTAL: 'PORTAL_08', EXCHANGED_FIELDS: '["AGGREGATE_KPI_COUNTS_NO_INDIVIDUAL_SALARIES"]', SYNC_MODE: 'SCHEDULED_BATCH', FAIL_CLOSED: false, MAX_STALE_MINUTES: 60, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' },
+        { INTERFACE_ID: 'INT-013', SOURCE_PORTAL: 'PORTAL_09', TARGET_PORTAL: 'ALL_PORTALS', EXCHANGED_FIELDS: '["DOCUMENT_ID","DOCUMENT_TITLE","CURRENT_REVISION","DOCUMENT_STATUS","ACCESS_CLASSIFICATION"]', SYNC_MODE: 'LIVE_READ', FAIL_CLOSED: true, MAX_STALE_MINUTES: 60, LAST_SUCCESS_AT: '', SYNC_HEALTH: 'HEALTHY' }
+      ],
+      operationalPermissions: [
+        { GROUP_ID: 'BHLS-GRP-003', ROLE_ID: 'BHLS-ROL-004', PORTAL_ID: 'PORTAL_01', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: false, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-004', ROLE_ID: 'BHLS-ROL-006', PORTAL_ID: 'PORTAL_02', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-005', ROLE_ID: 'BHLS-ROL-007', PORTAL_ID: 'PORTAL_03', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-006', ROLE_ID: 'BHLS-ROL-009', PORTAL_ID: 'PORTAL_04', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-007', ROLE_ID: 'BHLS-ROL-011', PORTAL_ID: 'PORTAL_05', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-008', ROLE_ID: 'BHLS-ROL-012', PORTAL_ID: 'PORTAL_06', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-009', ROLE_ID: 'BHLS-ROL-014', PORTAL_ID: 'PORTAL_07', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-002', ROLE_ID: 'BHLS-ROL-002', PORTAL_ID: 'PORTAL_05', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: false, CAN_EDIT: false, CAN_SUBMIT: false, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-002', ROLE_ID: 'BHLS-ROL-002', PORTAL_ID: 'PORTAL_08', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: false, CAN_APPROVE: false, CAN_REJECT: false, CAN_EXPORT: true, CAN_ADMINISTER: true },
+        { GROUP_ID: 'BHLS-GRP-010', ROLE_ID: 'BHLS-ROL-016', PORTAL_ID: 'PORTAL_08', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: false, CAN_EDIT: false, CAN_SUBMIT: false, CAN_APPROVE: false, CAN_REJECT: false, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-011', ROLE_ID: 'BHLS-ROL-017', PORTAL_ID: 'PORTAL_09', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false }
+      ]
+    };
+  }
+  if (portalCfg.portalCode === '08_REPORTS_MIS') {
+    return {
+      reportConfig: [
+        { REPORT_NAME: 'Daily Gate Entry MIS', CADENCE: 'DAILY', TARGET_SHEET: 'DAILY_GATE_MIS', ALLOWED_ROLES_JSON: '["BHLS-ROL-002","BHLS-ROL-016"]', ACTIVE: true },
+        { REPORT_NAME: 'HR Workforce MIS', CADENCE: 'DAILY', TARGET_SHEET: 'HR_MIS', ALLOWED_ROLES_JSON: '["BHLS-ROL-002","BHLS-ROL-016"]', ACTIVE: true },
+        { REPORT_NAME: 'Aggregate Payroll Cost MIS', CADENCE: 'MONTHLY', TARGET_SHEET: 'PAYROLL_MIS', ALLOWED_ROLES_JSON: '["BHLS-ROL-002","BHLS-ROL-016"]', ACTIVE: true },
+        { REPORT_NAME: 'Store Stock & Tool MIS', CADENCE: 'DAILY', TARGET_SHEET: 'STORE_MIS', ALLOWED_ROLES_JSON: '["BHLS-ROL-002","BHLS-ROL-016"]', ACTIVE: true },
+        { REPORT_NAME: 'Procurement Pipeline MIS', CADENCE: 'DAILY', TARGET_SHEET: 'PURCHASE_MIS', ALLOWED_ROLES_JSON: '["BHLS-ROL-002","BHLS-ROL-016"]', ACTIVE: true },
+        { REPORT_NAME: 'Operations Utilisation MIS', CADENCE: 'DAILY', TARGET_SHEET: 'OPERATIONS_MIS', ALLOWED_ROLES_JSON: '["BHLS-ROL-002","BHLS-ROL-016"]', ACTIVE: true },
+        { REPORT_NAME: 'Safety Compliance & PTW MIS', CADENCE: 'DAILY', TARGET_SHEET: 'SAFETY_MIS', ALLOWED_ROLES_JSON: '["BHLS-ROL-002","BHLS-ROL-016"]', ACTIVE: true },
+        { REPORT_NAME: 'Executive Management KPI Dashboard', CADENCE: 'ON_DEMAND', TARGET_SHEET: 'MANAGEMENT_DASHBOARD', ALLOWED_ROLES_JSON: '["BHLS-ROL-002","BHLS-ROL-016"]', ACTIVE: true }
+      ],
+      sourceRegister: [
+        { PORTAL_ID: 'PORTAL_01', SOURCE_SHEET: 'PERSON_ENTRY', INTERFACE_ID: 'INT-012', MAX_AGE_MINUTES: 60, EXCLUDE_PII_FIELDS: true },
+        { PORTAL_ID: 'PORTAL_02', SOURCE_SHEET: 'EMPLOYEE_MASTER', INTERFACE_ID: 'INT-012', MAX_AGE_MINUTES: 60, EXCLUDE_PII_FIELDS: true },
+        { PORTAL_ID: 'PORTAL_03', SOURCE_SHEET: 'PAYROLL_REGISTER', INTERFACE_ID: 'INT-012', MAX_AGE_MINUTES: 1440, EXCLUDE_PII_FIELDS: true },
+        { PORTAL_ID: 'PORTAL_04', SOURCE_SHEET: 'ITEM_MASTER', INTERFACE_ID: 'INT-012', MAX_AGE_MINUTES: 60, EXCLUDE_PII_FIELDS: true },
+        { PORTAL_ID: 'PORTAL_05', SOURCE_SHEET: 'PURCHASE_ORDERS', INTERFACE_ID: 'INT-012', MAX_AGE_MINUTES: 60, EXCLUDE_PII_FIELDS: true },
+        { PORTAL_ID: 'PORTAL_06', SOURCE_SHEET: 'WORK_ORDER_REGISTER', INTERFACE_ID: 'INT-012', MAX_AGE_MINUTES: 60, EXCLUDE_PII_FIELDS: true },
+        { PORTAL_ID: 'PORTAL_07', SOURCE_SHEET: 'PERMIT_REGISTER', INTERFACE_ID: 'INT-012', MAX_AGE_MINUTES: 60, EXCLUDE_PII_FIELDS: true }
+      ]
+    };
+  }
+  if (portalCfg.portalCode === '09_DOCUMENT_HUB') {
+    return {
+      docCategories: [
+        { CATEGORY_CODE: 'EMP_DOC', CATEGORY_NAME: 'Employee documents', DEFAULT_CLASSIFICATION: 'RESTRICTED', TARGET_DRIVE_SUBFOLDER: 'BALSONS/02_HR', ACTIVE: true },
+        { CATEGORY_CODE: 'PAY_DOC', CATEGORY_NAME: 'Payroll documents', DEFAULT_CLASSIFICATION: 'RESTRICTED', TARGET_DRIVE_SUBFOLDER: 'BALSONS/03_PAYROLL', ACTIVE: true },
+        { CATEGORY_CODE: 'PUR_DOC', CATEGORY_NAME: 'Purchase documents', DEFAULT_CLASSIFICATION: 'CONFIDENTIAL', TARGET_DRIVE_SUBFOLDER: 'BALSONS/05_PURCHASE', ACTIVE: true },
+        { CATEGORY_CODE: 'VND_DOC', CATEGORY_NAME: 'Vendor documents', DEFAULT_CLASSIFICATION: 'CONFIDENTIAL', TARGET_DRIVE_SUBFOLDER: 'BALSONS/05_PURCHASE', ACTIVE: true },
+        { CATEGORY_CODE: 'STR_REC', CATEGORY_NAME: 'Store records', DEFAULT_CLASSIFICATION: 'INTERNAL', TARGET_DRIVE_SUBFOLDER: 'BALSONS/04_STORE', ACTIVE: true },
+        { CATEGORY_CODE: 'OPS_DOC', CATEGORY_NAME: 'Operations documents', DEFAULT_CLASSIFICATION: 'INTERNAL', TARGET_DRIVE_SUBFOLDER: 'BALSONS/06_OPERATIONS', ACTIVE: true },
+        { CATEGORY_CODE: 'SAF_DOC', CATEGORY_NAME: 'Safety documents', DEFAULT_CLASSIFICATION: 'CONFIDENTIAL', TARGET_DRIVE_SUBFOLDER: 'BALSONS/07_SAFETY', ACTIVE: true },
+        { CATEGORY_CODE: 'GATE_DOC', CATEGORY_NAME: 'Gate supporting documents', DEFAULT_CLASSIFICATION: 'INTERNAL', TARGET_DRIVE_SUBFOLDER: 'BALSONS/01_GATE_ENTRY', ACTIVE: true },
+        { CATEGORY_CODE: 'MIS_RPT', CATEGORY_NAME: 'Management reports', DEFAULT_CLASSIFICATION: 'CONFIDENTIAL', TARGET_DRIVE_SUBFOLDER: 'BALSONS/08_REPORTS_MIS', ACTIVE: true },
+        { CATEGORY_CODE: 'POL_SOP', CATEGORY_NAME: 'Policies and procedures', DEFAULT_CLASSIFICATION: 'INTERNAL', TARGET_DRIVE_SUBFOLDER: 'BALSONS/09_DOCUMENT_HUB', ACTIVE: true },
+        { CATEGORY_CODE: 'PROJ_TEC', CATEGORY_NAME: 'Project technical documents', DEFAULT_CLASSIFICATION: 'INTERNAL', TARGET_DRIVE_SUBFOLDER: 'BALSONS/09_DOCUMENT_HUB', ACTIVE: true }
+      ]
+    };
+  }
+  return {};
+}
+
+function filterApprovedRows(rows) {
+  const approved = [];
+  let skippedPlaceholders = 0;
+  for (const r of (rows || [])) {
+    if (isPlaceholderRow(r)) {
+      skippedPlaceholders += 1;
+    } else {
+      approved.push(r);
+    }
+  }
+  return { approved, skippedPlaceholders };
+}
+
+function buildProdPortalData(portalCfg, prodEnv, prodConfig) {
+  const base = buildStructuralPortalData(portalCfg);
+  const cfg = prodConfig || {};
+  if (portalCfg.portalCode === '00_MASTER_CONTROL') {
+    const sys = filterApprovedRows(cfg.systemConfig);
+    const lkp = filterApprovedRows(cfg.lookups);
+    return {
+      integrations: base.integrations,
+      operationalPermissions: base.operationalPermissions,
+      systemConfig: sys.approved,
+      lookups: lkp.approved,
+      skippedPlaceholderCount: sys.skippedPlaceholders + lkp.skippedPlaceholders,
+      prodPortalUrls: prodEnv.portalUrls
+    };
+  }
+  if (portalCfg.portalCode === '03_PAYROLL') {
+    const pay = filterApprovedRows(cfg.payrollConfig);
+    return { payrollConfig: pay.approved, skippedPlaceholderCount: pay.skippedPlaceholders };
+  }
+  if (portalCfg.portalCode === '07_SAFETY') {
+    const saf = filterApprovedRows(cfg.safetyConfig);
+    return { safetyConfig: saf.approved, skippedPlaceholderCount: saf.skippedPlaceholders };
+  }
+  return base;
+}
+
 function buildQaPortalData(portalCfg, qaEnv) {
   if (portalCfg.portalCode === '00_MASTER_CONTROL') {
     return {
@@ -321,22 +440,8 @@ function buildQaUatSampleData(portalCfg) {
   return {};
 }
 
-function buildSetupHelperGs(portalCfg, qaEnv) {
-  const qaData = buildQaPortalData(portalCfg, qaEnv);
-  const uatData = buildQaUatSampleData(portalCfg);
-  const propsJson = JSON.stringify(qaEnv.scriptProps || {}, null, 2);
-  const dataJson = JSON.stringify(qaData, null, 2);
-  const uatJson = JSON.stringify(uatData, null, 2);
-  const childSeedLine = portalCfg.controlSeedFn
-    ? `summary.controlMetadata = ${portalCfg.controlSeedFn}(mcWb, 'SYSTEM_SEED');`
-    : '';
-
-  return `/**
- * SetupWorkbookTabs — Auto-generated Apps Script initializer for ${portalCfg.portalCode}
- * 1. setupPortalWorkbook(): Creates missing canonical tabs & Row 1 teal headers idempotently.
- * 2. setupQaEnvironmentAndSeed(): Sets Script Properties, seeds control metadata, and populates QA UAT baseline configs.
- */
-function setupPortalWorkbook() {
+function buildSetupTabsCommonSource(portalCfg, actorTag) {
+  return `function setupPortalWorkbook() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss) {
     throw new Error('Open this script bound to the ${portalCfg.portalCode} Google Sheet.');
@@ -420,9 +525,9 @@ function qaAppendMissing_(sheet, pkCol, rows, portalId, idCfgSheet, idCategory, 
     }
     rec.RECORD_STATUS = rec.RECORD_STATUS || 'ACTIVE';
     rec.CREATED_AT = rec.CREATED_AT || nowIso;
-    rec.CREATED_BY = rec.CREATED_BY || 'QA_SETUP_SEED';
+    rec.CREATED_BY = rec.CREATED_BY || '${actorTag}';
     rec.UPDATED_AT = nowIso;
-    rec.UPDATED_BY = 'QA_SETUP_SEED';
+    rec.UPDATED_BY = '${actorTag}';
     rec.SOURCE_PORTAL = portalId;
     rec.SCHEMA_VERSION = '1.0.0';
     DatabaseService.appendRowVerified(sheet, rec, pkCol);
@@ -431,6 +536,154 @@ function qaAppendMissing_(sheet, pkCol, rows, portalId, idCfgSheet, idCategory, 
   }
   return added;
 }
+`;
+}
+
+function buildProdSetupHelperGs(portalCfg, prodEnv, prodConfig) {
+  const prodData = buildProdPortalData(portalCfg, prodEnv, prodConfig);
+  const propsJson = JSON.stringify(prodEnv.scriptProps || {}, null, 2);
+  const dataJson = JSON.stringify(prodData, null, 2);
+  const childSeedLine = portalCfg.controlSeedFn
+    ? `summary.controlMetadata = ${portalCfg.controlSeedFn}(mcWb, 'SYSTEM_SEED');`
+    : '';
+
+  return `/**
+ * SetupWorkbookTabs — Auto-generated PRODUCTION initializer for ${portalCfg.portalCode}
+ * Clean release bundle: contains zero QA sample seed hooks or test config values.
+ */
+${buildSetupTabsCommonSource(portalCfg, 'PROD_INIT')}
+
+function initializeProductionPortal() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) {
+    throw new Error('Open this script bound to the ${portalCfg.portalCode} Google Sheet.');
+  }
+  var existingEnv = ConfigService.getScriptProperty('ENV_NAME', '');
+  if (existingEnv && existingEnv !== 'PROD') {
+    throw ErrorService.createAppError('ERR_SYS_CONFIG', 'Refusing Production initialization inside non-PROD ScriptProperties (ENV_NAME=' + existingEnv + ').');
+  }
+
+  var PROD_PROPS = ${propsJson};
+  var PROD_DATA = ${dataJson};
+  var tabResult = setupPortalWorkbook();
+  var propsWritten = qaApplyScriptProperties_(PROD_PROPS);
+  var summary = {
+    portalCode: '${portalCfg.portalCode}',
+    env: ConfigService.getScriptProperty('ENV_NAME', ''),
+    tabs: tabResult,
+    scriptPropertiesSet: propsWritten,
+    skippedPlaceholderConfigs: Number(PROD_DATA.skippedPlaceholderCount || 0)
+  };
+
+  if ('${portalCfg.portalCode}' === '00_MASTER_CONTROL') {
+    summary.mcBaseline = MasterControlService.seedBaselineData(ss, 'SYSTEM_SEED');
+    var prSheet = ss.getSheetByName('PORTAL_REGISTER');
+    var prRows = DatabaseService.readSheetAsObjects(prSheet).rows;
+    var urlUpdates = 0;
+    var nowIso = new Date().toISOString();
+    for (var i = 0; i < prRows.length; i++) {
+      var pr = prRows[i];
+      var prodUrl = (PROD_DATA.prodPortalUrls && PROD_DATA.prodPortalUrls[pr.PORTAL_ID]) || '';
+      var patch = {};
+      if (prodUrl && !pr.SPREADSHEET_URL) { patch.SPREADSHEET_URL = prodUrl; }
+      if (pr.PORTAL_STATUS === 'PLANNED' || pr.PORTAL_STATUS === 'SANDBOX') { patch.PORTAL_STATUS = 'ACTIVE'; }
+      if (Object.keys(patch).length > 0) {
+        patch.UPDATED_AT = nowIso;
+        patch.UPDATED_BY = 'PROD_INIT';
+        DatabaseService.updateRowVerified(prSheet, 'PORTAL_ID', pr.PORTAL_ID, patch);
+        urlUpdates += 1;
+      }
+    }
+    summary.portalUrlsUpdated = urlUpdates;
+
+    var cfgRows = DatabaseService.readSheetAsObjects(ss.getSheetByName('ACCESS_CONFIG')).rows;
+    var accessCfg = ConfigService.parseAccessConfig(cfgRows);
+    if (accessCfg.BOOTSTRAPPED !== 'TRUE') {
+      var ownerEmail = ss.getOwner() ? String(ss.getOwner().getEmail() || '').trim().toLowerCase() : '';
+      var activeEmail = (typeof Session !== 'undefined' && Session && typeof Session.getActiveUser === 'function')
+        ? String(Session.getActiveUser().getEmail() || '').trim().toLowerCase() : '';
+      if (ownerEmail && activeEmail && ownerEmail === activeEmail) {
+        summary.bootstrap = BootstrapService.bootstrapInitialSuperAdmin({
+          ctx: {},
+          ownerEmail: ownerEmail,
+          displayName: 'BALSONS Super Admin',
+          accessConfigRows: cfgRows,
+          usersSheet: ss.getSheetByName('USERS'),
+          groupMembersSheet: ss.getSheetByName('GROUP_MEMBERS'),
+          accessConfigSheet: ss.getSheetByName('ACCESS_CONFIG'),
+          accessAuditSheet: ss.getSheetByName('ACCESS_AUDIT_LOG')
+        });
+      } else {
+        summary.bootstrap = 'DEFERRED_TO_OWNER';
+      }
+    } else {
+      summary.bootstrap = 'ALREADY_BOOTSTRAPPED';
+    }
+
+    var idCfgSh = ss.getSheetByName('ID_CONFIG');
+    summary.systemConfig = qaAppendMissing_(ss.getSheetByName('SYSTEM_CONFIG'), 'CONFIG_KEY', PROD_DATA.systemConfig || [], 'PORTAL_00');
+    summary.lookupMaster = qaAppendMissing_(
+      ss.getSheetByName('LOOKUP_MASTER'), 'LOOKUP_ID', PROD_DATA.lookups || [], 'PORTAL_00', idCfgSh, 'LKP',
+      function (r) { return String(r.DOMAIN || '').toUpperCase() + '::' + String(r.CODE || '').toUpperCase(); }
+    );
+    summary.integrationRegister = qaAppendMissing_(ss.getSheetByName('INTEGRATION_REGISTER'), 'INTERFACE_ID', PROD_DATA.integrations || [], 'PORTAL_00');
+    summary.operationalPermissions = qaAppendMissing_(
+      ss.getSheetByName('PORTAL_ACCESS_MATRIX'), 'PERMISSION_ID', PROD_DATA.operationalPermissions || [], 'PORTAL_00', idCfgSh, 'PRM',
+      function (r) { return String(r.GROUP_ID) + '::' + String(r.PORTAL_ID) + '::' + String(r.MODULE_NAME); }
+    );
+  } else {
+    var mcWb = DatabaseService.openWorkbook(ConfigService.getWorkbookId('00_MASTER_CONTROL'));
+    var mcIdCfg = mcWb.getSheetByName('ID_CONFIG');
+    if (!mcIdCfg || mcIdCfg.getLastRow() < 1) {
+      throw new Error('Run Admin Production Initialization in 00_MASTER_CONTROL first.');
+    }
+    ${childSeedLine}
+    if ('${portalCfg.portalCode}' === '03_PAYROLL' && PROD_DATA.payrollConfig && PROD_DATA.payrollConfig.length > 0) {
+      summary.payrollConfig = qaAppendMissing_(ss.getSheetByName('PAYROLL_CONFIG'), 'PAY_CONFIG_KEY', PROD_DATA.payrollConfig, 'PORTAL_03');
+    }
+    if ('${portalCfg.portalCode}' === '07_SAFETY' && PROD_DATA.safetyConfig && PROD_DATA.safetyConfig.length > 0) {
+      summary.safetyConfig = qaAppendMissing_(ss.getSheetByName('SAFETY_CONFIG'), 'SAFETY_CONFIG_KEY', PROD_DATA.safetyConfig, 'PORTAL_07');
+    }
+    if ('${portalCfg.portalCode}' === '08_REPORTS_MIS') {
+      summary.reportConfig = qaAppendMissing_(
+        ss.getSheetByName('REPORT_CONFIG'), 'REPORT_ID', PROD_DATA.reportConfig || [], 'PORTAL_08', mcIdCfg, 'RPT',
+        function (r) { return String(r.REPORT_NAME || '').trim().toUpperCase(); }
+      );
+      summary.sourceRegister = qaAppendMissing_(
+        ss.getSheetByName('SOURCE_REGISTER'), 'SOURCE_ID', PROD_DATA.sourceRegister || [], 'PORTAL_08', mcIdCfg, 'MSRC',
+        function (r) { return String(r.PORTAL_ID || '') + '::' + String(r.SOURCE_SHEET || ''); }
+      );
+    }
+    if ('${portalCfg.portalCode}' === '09_DOCUMENT_HUB' && PROD_DATA.docCategories) {
+      summary.docCategories = qaAppendMissing_(
+        ss.getSheetByName('DOCUMENT_CATEGORIES'), 'DOC_CAT_ID', PROD_DATA.docCategories, 'PORTAL_09', mcIdCfg, 'DCT',
+        function (r) { return String(r.CATEGORY_CODE || '').trim().toUpperCase(); }
+      );
+    }
+  }
+
+  SpreadsheetApp.flush();
+  return summary;
+}
+`;
+}
+
+function buildSetupHelperGs(portalCfg, qaEnv) {
+  const qaData = buildQaPortalData(portalCfg, qaEnv);
+  const uatData = buildQaUatSampleData(portalCfg);
+  const propsJson = JSON.stringify(qaEnv.scriptProps || {}, null, 2);
+  const dataJson = JSON.stringify(qaData, null, 2);
+  const uatJson = JSON.stringify(uatData, null, 2);
+  const childSeedLine = portalCfg.controlSeedFn
+    ? `summary.controlMetadata = ${portalCfg.controlSeedFn}(mcWb, 'SYSTEM_SEED');`
+    : '';
+
+  return `/**
+ * SetupWorkbookTabs — Auto-generated Apps Script initializer for ${portalCfg.portalCode}
+ * 1. setupPortalWorkbook(): Creates missing canonical tabs & Row 1 teal headers idempotently.
+ * 2. setupQaEnvironmentAndSeed(): Sets Script Properties, seeds control metadata, and populates QA UAT baseline configs.
+ */
+${buildSetupTabsCommonSource(portalCfg, 'QA_SETUP_SEED')}
 
 function setupQaEnvironmentAndSeed() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -651,8 +904,8 @@ function seedQaUatSampleData() {
 `;
 }
 
-function readLocalClaspEnv(dirPath) {
-  const scriptProps = { ENV_NAME: 'QA' };
+function readLocalClaspEnv(dirPath, envName) {
+  const scriptProps = { ENV_NAME: envName || 'QA' };
   const portalUrls = {};
   for (const p of PORTALS) {
     const claspFile = path.join(dirPath, p.key, '.clasp.json');
@@ -668,6 +921,14 @@ function readLocalClaspEnv(dirPath) {
     }
   }
   return { scriptProps, portalUrls };
+}
+
+function loadProdConfigFile(configPath) {
+  const candidate = configPath || path.join(rootDir, 'deploy', 'prod_config.json');
+  if (fs.existsSync(candidate)) {
+    return JSON.parse(fs.readFileSync(candidate, 'utf8'));
+  }
+  return {};
 }
 
 function cleanDir(dirPath) {
@@ -688,14 +949,21 @@ function cleanDir(dirPath) {
   }
 }
 
-function buildBundles() {
-  const qaEnv = readLocalClaspEnv(distRoot);
-  cleanDir(distRoot);
+function buildBundles(options) {
+  const opts = options || {};
+  const envName = String(opts.env || 'QA').trim().toUpperCase();
+  if (envName !== 'QA' && envName !== 'PROD') {
+    throw new Error('Unsupported build environment: ' + envName + ' (expected QA or PROD)');
+  }
+  const targetRoot = opts.outDir || (envName === 'PROD' ? path.join(rootDir, 'dist_prod') : distRoot);
+  const envInfo = readLocalClaspEnv(targetRoot, envName);
+  const prodConfig = envName === 'PROD' ? (opts.prodConfig || loadProdConfigFile(opts.configPath)) : null;
+  cleanDir(targetRoot);
   const coreFiles = fs.readdirSync(coreDir).filter(f => f.endsWith('.gs')).sort();
 
   const summary = [];
   for (const portal of PORTALS) {
-    const outDir = path.join(distRoot, portal.key);
+    const outDir = path.join(targetRoot, portal.key);
     fs.mkdirSync(outDir, { recursive: true });
 
     // 1. Transform & copy all core services prefixed cleanly
@@ -724,10 +992,10 @@ function buildBundles() {
         const src = fs.readFileSync(path.join(portalDir, pf), 'utf8');
         let outCode = transformGsForAppsScript(src);
         if (pf === 'Code.gs') {
-          outCode = outCode.replace(
-            /(\.addToUi\(\);)/,
-            ".addSeparator()\n    .addItem('QA Setup: Script Properties & Seed', 'setupQaEnvironmentAndSeed')\n    .addItem('QA UAT: Seed Sample Test Data', 'seedQaUatSampleData')\n    $1"
-          );
+          const menuInjection = envName === 'PROD'
+            ? ".addSeparator()\n    .addItem('Admin: Initialize Production Portal', 'initializeProductionPortal')\n    $1"
+            : ".addSeparator()\n    .addItem('QA Setup: Script Properties & Seed', 'setupQaEnvironmentAndSeed')\n    .addItem('QA UAT: Seed Sample Test Data', 'seedQaUatSampleData')\n    $1";
+          outCode = outCode.replace(/(\.addToUi\(\);)/, menuInjection);
         }
         fs.writeFileSync(path.join(outDir, pf), outCode, 'utf8');
       } else if (pf.endsWith('.html') || pf === 'appsscript.json' || pf === '.clasp.json.example') {
@@ -735,20 +1003,30 @@ function buildBundles() {
       }
     }
 
-    // 4. Add SetupWorkbookTabs.gs initializer + QA environment bootstrapper
-    fs.writeFileSync(path.join(outDir, 'SetupWorkbookTabs.gs'), buildSetupHelperGs(portal, qaEnv), 'utf8');
+    // 4. Add SetupWorkbookTabs.gs (clean PROD initializer for PROD; QA seed/UAT helpers for QA)
+    const setupSource = envName === 'PROD'
+      ? buildProdSetupHelperGs(portal, envInfo, prodConfig)
+      : buildSetupHelperGs(portal, envInfo);
+    fs.writeFileSync(path.join(outDir, 'SetupWorkbookTabs.gs'), setupSource, 'utf8');
 
-    summary.push({ portal: portal.key, files: fs.readdirSync(outDir).length, outDir });
+    summary.push({ portal: portal.key, env: envName, files: fs.readdirSync(outDir).length, outDir });
   }
 
   return summary;
 }
 
 if (require.main === module) {
-  const res = buildBundles();
+  const argv = process.argv.slice(2);
+  const cliOpts = {};
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--env' && argv[i + 1]) { cliOpts.env = argv[++i]; }
+    else if (argv[i] === '--out' && argv[i + 1]) { cliOpts.outDir = path.resolve(argv[++i]); }
+    else if (argv[i] === '--config' && argv[i + 1]) { cliOpts.configPath = path.resolve(argv[++i]); }
+  }
+  const res = buildBundles(cliOpts);
   for (const item of res) {
-    console.log(`BUILT | ${item.portal} -> ${item.files} files in ${item.outDir}`);
+    console.log(`BUILT [${item.env}] | ${item.portal} -> ${item.files} files in ${item.outDir}`);
   }
 }
 
-module.exports = { buildBundles, transformGsForAppsScript };
+module.exports = { buildBundles, transformGsForAppsScript, buildProdPortalData, isPlaceholderRow };

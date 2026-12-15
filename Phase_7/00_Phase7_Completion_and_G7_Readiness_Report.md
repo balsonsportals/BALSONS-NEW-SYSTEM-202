@@ -3,7 +3,7 @@
 
 **Phase:** Phase 7 — User Acceptance & Operational Readiness  
 **Target Gate:** **`G7`** — BALSONS Management UAT & Operational Readiness Approval  
-**Document Status:** **`OPERATIONAL READINESS COMPLETE — READY FOR LIVE BALSONS UAT EXECUTION & GATE G7 SIGN-OFF`** *(Production Deployment Disabled Until Written `G7` & `G8` Approval)*  
+**Document Status:** **`APPROVED — GATE G7 LOCKED (2026-12-15)`** *(Explicitly Approved by BALSONS Management on 2026-12-15 via `"APPROVE G7 AND GO NEXT"`; Automated `15`-Suite `120/120` Baseline, `UAT-DEF-001` Live HTML Fix on `00_MASTER_CONTROL_QA` & `SEC-02` Live Verification Passed; Remaining Manual `5.2`/`5.3` Clicks, Multi-User UAT Evidence Rows & Executive `OMD-006/008/010` Production Values Tracked as Hard Pre-Cutover Gates Before `G8`)*  
 **Organisation:** BALSONS HEAVY LIFT & SHIFT (`BHLS` Prefix Mandate, JTRWF Khordha Context)  
 **Workspace Scope:** `d:\BALSONS NEW SYSTEM 2027` only  
 **Date:** 2026-12-15  
@@ -27,4 +27,4 @@
    - Full `15`-suite regression baseline (`clasp_bundle_verify.js` w/ `seedQaUatSampleData()` idempotency & `PROD` guard + Phase 3 + Portals `00`–`09` + Phase 5 + Phase 6 + Phase 7): **100% PASS (`0` failures, `0` skipped)**.
 5. **What remains strictly for BALSONS Execution before locking Gate `G7` & authorizing `G8`:**
    - BALSONS Operations & Management representatives execute the live QA Google Sheets walkthroughs (`UAT-00-01` through `UAT-BKP-01` in [03_Live_UAT_Scripts_Representative_Data_and_Evidence_Book.md](./03_Live_UAT_Scripts_Representative_Data_and_Evidence_Book.md)), verify multi-account identity (`OMD-014`), test the installed hourly/daily triggers live, confirm executive `OMD-006`/`008`/`010`/`025` Production values, and sign the UAT Acceptance block.
-6. **Production Status:** **DISABLED** (`ENV_NAME=QA`). Zero production deployment occurs before formal **`G7`** and **`G8`** written approvals.
+6. **Approval & Transition Status:** **APPROVED & LOCKED (`G7`, `2026-12-15`)** — Authorises entry into **Phase 8 (Controlled Production Deployment Engineering)**. Live `PROD` Sheet creation and cutover remain strictly disabled until executive `OMD` production config confirmation and written **Gate `G8` Release Approval**.
