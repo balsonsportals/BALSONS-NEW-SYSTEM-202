@@ -127,3 +127,9 @@ function mcApi_previewDriveAcl(payload) {
     return MasterControlService.previewDriveAcl(mcGetActiveWorkbook_(), {}, p.currentEditors || [], p.desiredEditors || []);
   });
 }
+
+function mcApi_getOperationalReadinessSnapshot() {
+  return ErrorService.executeSafely(function () {
+    return MasterControlService.getOperationalReadinessSnapshot(mcGetActiveWorkbook_(), {});
+  });
+}

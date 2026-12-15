@@ -185,8 +185,9 @@ for (const b of built) {
       vm.runInContext(fs.readFileSync(path.join(b.outDir, gf), 'utf8'), ctx, { filename: gf });
     }
     ctx.onOpen();
-    assert.strictEqual(ctx._menuItems.length, 3);
+    assert.strictEqual(ctx._menuItems.length, 4);
     assert(ctx._menuItems.includes('QA Setup: Script Properties & Seed'));
+    assert(ctx._menuItems.includes('QA UAT: Seed Sample Test Data'));
     assert(ctx.includeHtml('tokens.css').includes('#0097B2'));
     assert(ctx.includeHtml('ui_client.js').includes('BalsonsUI'));
   }
@@ -429,5 +430,23 @@ assert.strictEqual(qaEqpRes.ok, true);
 
 const qaPurCtx = bootPortalCustom('05_purchase', qaPortalWbs['05_purchase'], qaFreshProps);
 assert.strictEqual(qaPurCtx.purApi_getPurchaseSummary().ok, true);
+
+// 4. Verify QA UAT representative sample seed idempotency & PROD safety block
+for (const sampleKey of [
+  '00_master_control', '02_hr', '03_payroll', '04_store', '05_purchase',
+  '06_operations', '07_safety', '09_document_hub', '01_gate_entry', '08_reports_mis'
+]) {
+  const sCtx = bootPortalCustom(sampleKey, qaPortalWbs[sampleKey], qaFreshProps);
+  const res1 = sCtx.seedQaUatSampleData();
+  assert.strictEqual(res1.env, 'QA');
+  // Re-running sample seed must add 0 duplicate rows
+  const res2 = sCtx.seedQaUatSampleData();
+  if (sampleKey === '00_master_control') { assert.strictEqual(res2.operationalPermissions, 0); }
+  if (sampleKey === '02_hr') { assert.strictEqual(res2.seeded.employees, 0); assert.strictEqual(res2.seeded.workers, 0); }
+  if (sampleKey === '04_store') { assert.strictEqual(res2.seeded.items, 0); assert.strictEqual(res2.seeded.openingStock, 0); }
+}
+// Verify ENV_NAME=PROD strictly blocks seedQaUatSampleData
+const prodBlockedCtx = bootPortalCustom('00_master_control', qaMcWb, Object.assign({}, qaFreshProps, { ENV_NAME: 'PROD' }));
+assert.throws(() => prodBlockedCtx.seedQaUatSampleData(), (err) => err && err.code === 'ERR_SYS_CONFIG');
 
 console.log('CLASP_PURE_GAS_V8_VERIFY=PASS | BUNDLES=10 | LOAD_ORDERS=FORWARD+REVERSE | END_TO_END_RPC=PASS');

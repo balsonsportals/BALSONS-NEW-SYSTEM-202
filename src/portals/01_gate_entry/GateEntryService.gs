@@ -1051,10 +1051,17 @@ var GateEntryService = (function () {
     });
   }
 
+  function assertAutomationAdmin(mcWb, ctx, actionName) {
+    var sec = authorizeGe(mcWb, ctx, 'GATE_EXCEPTION_LOG', 'ADMINISTER');
+    auditGe(sec, 'AUTOMATION_TRIGGER', actionName || 'DAILY_RGP_CHECK', 'ADMINISTER', '', actionName || 'TRIGGER_OP');
+    return sec.auth.user;
+  }
+
   return {
     PORTAL_ID: PORTAL_ID,
     syncContractorEligibility: syncContractorEligibility,
     syncContractorsFromSources: syncContractorsFromSources,
+    assertAutomationAdmin: assertAutomationAdmin,
     recordPersonEntry: recordPersonEntry,
     recordPersonExit: recordPersonExit,
     recordVisitorEntry: recordVisitorEntry,

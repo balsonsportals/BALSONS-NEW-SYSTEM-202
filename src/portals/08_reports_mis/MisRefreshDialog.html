@@ -24,7 +24,15 @@
     <div id="mis-ref-alert" role="status" aria-live="polite"></div>
     <form id="form-mis-ref">
       <div class="bhls-form-group"><label class="bhls-label" for="mis-period">Reporting Period (YYYY-MM-DD) <span class="bhls-required-star">*</span></label><input class="bhls-input" id="mis-period" type="date"></div>
-      <div class="bhls-btn-row"><button type="button" class="bhls-btn bhls-btn-primary" id="btn-run-mis-sync">RUN SNAPSHOT EXTRACTION</button></div>
+      <div class="bhls-btn-row">
+        <button type="button" class="bhls-btn bhls-btn-primary" id="btn-run-mis-sync">RUN SNAPSHOT EXTRACTION</button>
+        <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-run-mis-recon">RUN RECONCILIATION</button>
+      </div>
+      <div class="bhls-btn-row" style="margin-top:8px;">
+        <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-install-mis-trig">INSTALL HOURLY TRIGGER</button>
+        <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-remove-mis-trig">REMOVE HOURLY TRIGGER</button>
+        <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-status-mis-trig">CHECK AUTOMATION STATUS</button>
+      </div>
     </form>
   </main>
 
@@ -41,6 +49,42 @@
           requiredFields: ['reportPeriod'],
           buttonEl: document.getElementById('btn-run-mis-sync'),
           onSuccess: function (res) { alertEl.innerHTML = '<div class="bhls-alert">Snapshots refreshed at ' + BalsonsUI.escapeHtml(res.data.refreshedAt) + '</div>'; },
+          onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
+        });
+      });
+      document.getElementById('btn-run-mis-recon').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'misApi_runCrossPortalReconciliation',
+          payload: {},
+          buttonEl: document.getElementById('btn-run-mis-recon'),
+          onSuccess: function (res) { alertEl.innerHTML = '<div class="bhls-alert">Reconciliation ran ' + BalsonsUI.escapeHtml(String((res.data.checksRun || []).length)) + ' checks; discrepancies: ' + BalsonsUI.escapeHtml(String((res.data.discrepancies || []).length)) + '</div>'; },
+          onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
+        });
+      });
+      document.getElementById('btn-install-mis-trig').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'misApi_installHourlyTrigger',
+          payload: {},
+          buttonEl: document.getElementById('btn-install-mis-trig'),
+          onSuccess: function (res) { alertEl.innerHTML = '<div class="bhls-alert">Hourly trigger active (' + BalsonsUI.escapeHtml(res.data.handler) + ')</div>'; },
+          onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
+        });
+      });
+      document.getElementById('btn-remove-mis-trig').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'misApi_removeHourlyTrigger',
+          payload: {},
+          buttonEl: document.getElementById('btn-remove-mis-trig'),
+          onSuccess: function (res) { alertEl.innerHTML = '<div class="bhls-alert">Removed ' + BalsonsUI.escapeHtml(String(res.data.removed)) + ' hourly trigger(s)</div>'; },
+          onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
+        });
+      });
+      document.getElementById('btn-status-mis-trig').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'misApi_getAutomationStatus',
+          payload: {},
+          buttonEl: document.getElementById('btn-status-mis-trig'),
+          onSuccess: function (res) { alertEl.innerHTML = '<div class="bhls-alert">Active triggers: ' + BalsonsUI.escapeHtml(String((res.data.activeTriggers || []).length)) + ' | Freshness: ' + BalsonsUI.escapeHtml((res.data.freshness && res.data.freshness.DATA_FRESHNESS) || 'UNKNOWN') + '</div>'; },
           onError: function (err) { alertEl.innerHTML = '<div class="bhls-alert bhls-alert-error">' + BalsonsUI.escapeHtml(err.userMessage) + '</div>'; }
         });
       });

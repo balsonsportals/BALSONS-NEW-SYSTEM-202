@@ -171,3 +171,76 @@ function geApi_syncContractorsLive(payload) {
     return GateEntryService.syncContractorsFromSources(wbs.mcWb, wbs.gateWb, {}, wbs.hrWb, wbs.safetyWb, p.asOfDateYmd);
   });
 }
+
+function geResolveTriggerCtx_() {
+  var email = '';
+  if (typeof Session !== 'undefined' && Session && typeof Session.getEffectiveUser === 'function') {
+    var u = Session.getEffectiveUser();
+    email = u && typeof u.getEmail === 'function' ? String(u.getEmail() || '').trim().toLowerCase() : '';
+  }
+  if (!email) {
+    throw ErrorService.createAppError('ERR_AUTH_IDENTITY_UNAVAILABLE', 'Trigger effective user email is unavailable.');
+  }
+  return { activeEmail: email, executionMode: 'TIME_TRIGGER' };
+}
+
+function geJob_runDailyOverdueRgpCheck() {
+  return DatabaseService.withLock(function () {
+    var wbs = geGetWorkbooks_();
+    var trigCtx = geResolveTriggerCtx_();
+    var todayYmd = new Date().toISOString().slice(0, 10);
+    var overdueRes = GateEntryService.flagOverdueGatePasses(wbs.mcWb, wbs.gateWb, trigCtx, todayYmd);
+    var summaryRes = GateEntryService.generateDailySummary(wbs.mcWb, wbs.gateWb, trigCtx, todayYmd);
+    return {
+      ok: true,
+      date: todayYmd,
+      newlyFlaggedCount: (overdueRes && overdueRes.flaggedCount) || 0,
+      summaryId: summaryRes && summaryRes.SUMMARY_ID
+    };
+  });
+}
+
+function geApi_installDailyRgpTrigger() {
+  return ErrorService.executeSafely(function () {
+    var wbs = geGetWorkbooks_();
+    GateEntryService.assertAutomationAdmin(wbs.mcWb, {}, 'INSTALL_DAILY_RGP_CHECK');
+    if (typeof ScriptApp === 'undefined' || !ScriptApp || typeof ScriptApp.getProjectTriggers !== 'function') {
+      throw ErrorService.createAppError('ERR_SYS_CONFIG', 'ScriptApp trigger service is unavailable in this runtime.');
+    }
+    var removed = 0;
+    var existing = ScriptApp.getProjectTriggers();
+    for (var i = 0; i < existing.length; i++) {
+      if (existing[i].getHandlerFunction && existing[i].getHandlerFunction() === 'geJob_runDailyOverdueRgpCheck') {
+        ScriptApp.deleteTrigger(existing[i]);
+        removed += 1;
+      }
+    }
+    var trig = ScriptApp.newTrigger('geJob_runDailyOverdueRgpCheck').timeBased().everyDays(1).atHour(8).create();
+    return {
+      installed: true,
+      removedPrevious: removed,
+      handler: 'geJob_runDailyOverdueRgpCheck',
+      triggerId: trig && typeof trig.getUniqueId === 'function' ? trig.getUniqueId() : 'CREATED',
+      cadence: 'DAILY_08_00'
+    };
+  });
+}
+
+function geApi_removeDailyRgpTrigger() {
+  return ErrorService.executeSafely(function () {
+    var wbs = geGetWorkbooks_();
+    GateEntryService.assertAutomationAdmin(wbs.mcWb, {}, 'REMOVE_DAILY_RGP_CHECK');
+    if (typeof ScriptApp === 'undefined' || !ScriptApp || typeof ScriptApp.getProjectTriggers !== 'function') {
+      throw ErrorService.createAppError('ERR_SYS_CONFIG', 'ScriptApp trigger service is unavailable in this runtime.');
+    }
+    var removed = 0;
+    var existing = ScriptApp.getProjectTriggers();
+    for (var i = 0; i < existing.length; i++) {
+      if (existing[i].getHandlerFunction && existing[i].getHandlerFunction() === 'geJob_runDailyOverdueRgpCheck') {
+        ScriptApp.deleteTrigger(existing[i]);
+        removed += 1;
+      }
+    }
+    return { removed: removed, handler: 'geJob_runDailyOverdueRgpCheck' };
+  });
+}

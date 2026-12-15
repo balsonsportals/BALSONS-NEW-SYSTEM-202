@@ -3,7 +3,7 @@
 
 **Phase:** Phase 6 — Enterprise-Wide Quality Assurance  
 **Target Gate:** **`G6`** — System-Wide QA Approval  
-**Document Status:** **`BUILT & LOCALLY VERIFIED — READY FOR GATE G6 SIGN-OFF`** *(Live Google Sheets Multi-User Browser UAT & Live Trigger Run Queued for Phase 7 / `G7` Prior to Production `G8`)*  
+**Document Status:** **`APPROVED — GATE G6 LOCKED (2026-12-15)`** *(Approved by BALSONS Management on 2026-12-15 after `115/115` Enterprise Regression Checks, `10` GAS V8 Bundles & `8b7d2e6` Release Sync; Live Multi-User Browser UAT Proceeding Under Phase 7)*  
 **Organisation:** BALSONS HEAVY LIFT & SHIFT (`BHLS` Prefix Mandate, JTRWF Khordha Context)  
 **Workspace Scope:** `d:\BALSONS NEW SYSTEM 2027` only  
 **Date:** 2026-12-15  
@@ -30,4 +30,4 @@
    - Full repository parity & link audit: `116/116` sheets (`1,739` columns), `8/8` immutable root doc hashes, `0` defects open.
 6. **What failed / Pending Live Sandbox Checks:** `0` automated test failures. Live Google Sheets human UAT inside Chrome/Edge/Android (`Phase 7`), Drive folder manual ACL verification (`AUTO_DRIVE_PERMISSIONS=OFF`), live Google Apps Script quota/latency timings, and executive replacement of `QA_SANDBOX_ONLY_*` payroll/threshold values must execute before Production Gate **`G8`**.
 7. **What remains before Production `G8`:** Phase 7 Operational Readiness, User/Admin SOP Manuals, Live Google Sheets UAT Sign-Off (`G7`), and executive sign-off on `OMD-006`/`008`/`010`/`007` production values.
-8. **Approval needed:** BALSONS management sign-off for **Gate `G5` (Integration)** & **Gate `G6` (System-Wide QA)** to authorize **Phase 7 (User Acceptance & Operational Readiness)**.
+8. **Approval status:** **APPROVED & LOCKED (`2026-12-15`)** — BALSONS management approved **Gate `G5` (Integration)** & **Gate `G6` (System-Wide QA)** and authorised **Phase 7 (User Acceptance & Operational Readiness)**.

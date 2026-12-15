@@ -257,10 +257,76 @@ function buildQaPortalData(portalCfg, qaEnv) {
   return {};
 }
 
+function buildQaUatSampleData(portalCfg) {
+  if (portalCfg.portalCode === '00_MASTER_CONTROL') {
+    return {
+      operationalPermissions: [
+        { GROUP_ID: 'BHLS-GRP-003', ROLE_ID: 'BHLS-ROL-004', PORTAL_ID: 'PORTAL_01', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: false, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-004', ROLE_ID: 'BHLS-ROL-006', PORTAL_ID: 'PORTAL_02', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-005', ROLE_ID: 'BHLS-ROL-007', PORTAL_ID: 'PORTAL_03', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-006', ROLE_ID: 'BHLS-ROL-009', PORTAL_ID: 'PORTAL_04', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-007', ROLE_ID: 'BHLS-ROL-011', PORTAL_ID: 'PORTAL_05', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-008', ROLE_ID: 'BHLS-ROL-012', PORTAL_ID: 'PORTAL_06', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-009', ROLE_ID: 'BHLS-ROL-014', PORTAL_ID: 'PORTAL_07', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-002', ROLE_ID: 'BHLS-ROL-002', PORTAL_ID: 'PORTAL_05', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: false, CAN_EDIT: false, CAN_SUBMIT: false, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-002', ROLE_ID: 'BHLS-ROL-002', PORTAL_ID: 'PORTAL_08', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: false, CAN_APPROVE: false, CAN_REJECT: false, CAN_EXPORT: true, CAN_ADMINISTER: true },
+        { GROUP_ID: 'BHLS-GRP-010', ROLE_ID: 'BHLS-ROL-016', PORTAL_ID: 'PORTAL_08', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: false, CAN_EDIT: false, CAN_SUBMIT: false, CAN_APPROVE: false, CAN_REJECT: false, CAN_EXPORT: true, CAN_ADMINISTER: false },
+        { GROUP_ID: 'BHLS-GRP-011', ROLE_ID: 'BHLS-ROL-017', PORTAL_ID: 'PORTAL_09', MODULE_NAME: '*', CAN_VIEW: true, CAN_CREATE: true, CAN_EDIT: true, CAN_SUBMIT: true, CAN_APPROVE: true, CAN_REJECT: true, CAN_EXPORT: true, CAN_ADMINISTER: false }
+      ]
+    };
+  }
+  if (portalCfg.portalCode === '02_HR') {
+    return {
+      departments: [{ DEPARTMENT_CODE: 'OPS', DEPARTMENT_NAME: 'Heavy Lift & Shift Operations', HEAD_EMPLOYEE_ID: '', ACTIVE: true }],
+      designations: [{ DESIGNATION_CODE: 'RGR', DESIGNATION_NAME: 'Senior Rigging Technician', JOB_GRADE: 'L2', ACTIVE: true }],
+      employees: [{ EMPLOYEE_NAME: 'Ramesh Mohanty (QA Sample)', EMPLOYMENT_TYPE: 'MONTHLY', DATE_OF_JOINING: '2026-01-10', EMPLOYMENT_STATUS: 'ACTIVE', MOBILE_NUMBER: '9000000001', EMAIL: '', REPORTING_MANAGER_ID: '', SEPARATION_DATE: '', WORK_LOCATION: 'JTRWF Khordha' }],
+      contractors: [{ CONTRACTOR_NAME: 'QA Apex Rigging Contractors', CONTACT_PERSON: 'B. Patra', CONTACT_PHONE: '9000000002', CONTRACT_REF: 'QA-CTR-2026', VALID_FROM: '2026-01-01', VALID_TO: '2027-12-31', COMPLIANCE_STATUS: 'ELIGIBLE' }],
+      workers: [{ WORKER_NAME: 'Suresh Nayak (QA Sample)', SKILL_TRADE: 'RIGGER', ID_PROOF_TYPE: 'AADHAAR', ID_LAST4: '4321', SAFETY_INDUCTION_DONE: true, ELIGIBLE_FROM: '2026-01-01', ELIGIBLE_TO: '2027-12-31', WORKER_STATUS: 'ACTIVE' }]
+    };
+  }
+  if (portalCfg.portalCode === '03_PAYROLL') {
+    return {
+      payPeriods: [{ PERIOD_CODE: '2026-12', PAYROLL_MODE: 'MONTHLY_SALARY', START_DATE: '2026-12-01', END_DATE: '2026-12-31', CALENDAR_DAYS: 31, PERIOD_STATUS: 'OPEN', CLOSED_BY: '', CLOSED_AT: '' }]
+    };
+  }
+  if (portalCfg.portalCode === '04_STORE') {
+    return {
+      categories: [{ CATEGORY_CODE: 'RIG-SLING', CATEGORY_NAME: 'Heavy Rigging & Slings (QA)', ASSET_CLASS: 'CONSUMABLE', ACTIVE: true }],
+      locations: [{ LOCATION_CODE: 'JTRWF-YARD-A', LOCATION_NAME: 'Khordha Main Yard Store', SITE_AREA: 'JTRWF_BAY_1', ACTIVE: true }],
+      items: [{ ITEM_CODE: 'QA-SLING-20T', ITEM_NAME: '20T Wire Rope Sling 6m (QA Sample)', UNIT_OF_MEASURE: 'NOS', DESCRIPTION: 'QA Representative UAT Stock Item', ACTIVE_STATUS: true, REORDER_LEVEL: 5 }],
+      tools: [{ TOOL_NAME: '25T Synchronized Shackle Set (QA)', SERIAL_NUMBER: 'QA-TOL-SHK-001', TOOL_STATUS: 'AVAILABLE', CURRENT_LOCATION: 'JTRWF-YARD-A', PURCHASE_REFERENCE: 'QA-OPENING', CALIBRATION_DUE_DATE: '2027-06-30' }]
+    };
+  }
+  if (portalCfg.portalCode === '05_PURCHASE') {
+    return {
+      vendors: [{ VENDOR_NAME: 'QA Odisha Hydraulics & Spares Pvt Ltd', GSTIN: '21AAACB1234F1Z5', CONTACT_PERSON: 'S. Behera', CONTACT_PHONE: '9000000003', CONTACT_EMAIL: '', ADDRESS: 'Industrial Estate, Khordha, Odisha', VENDOR_CATEGORY: 'HYDRAULIC_SPARES', VENDOR_STATUS: 'ACTIVE' }]
+    };
+  }
+  if (portalCfg.portalCode === '06_OPERATIONS') {
+    return {
+      equipment: [{ EQUIPMENT_NAME: '100T Synchronized Hydraulic Jack (QA)', EQUIPMENT_CATEGORY: 'HYDRAULIC_JACK', EQUIPMENT_NUMBER: 'BHLS-QA-HJ100', CAPACITY: 100, CAPACITY_UNIT: 'TON', EQUIPMENT_STATUS: 'AVAILABLE', HOME_AREA_ID: 'JTRWF-BAY-01' }]
+    };
+  }
+  if (portalCfg.portalCode === '07_SAFETY') {
+    return {
+      areas: [{ AREA_CODE: 'JTRWF-BAY-01', AREA_NAME: 'JTRWF Khordha Heavy Lift Bay 1', HAZARD_LEVEL: 'HIGH', PERMIT_MANDATORY: true, AREA_INCHARGE_ID: '', ACTIVE: true }],
+      training: [{ PERSON_TYPE: 'CONTRACTOR_WORKER', PERSON_ID: '', TRAINING_MODULE: 'HEAVY_LIFT_INDUCTION', TRAINING_DATE: '2026-12-01', EXPIRY_DATE: '2027-12-31', CLEARANCE_RESULT: 'ELIGIBLE', TRAINER_NAME: 'QA Safety Officer', EVIDENCE_DRIVE_ID: 'QA_SAMPLE_TRAIN_DOC' }]
+    };
+  }
+  if (portalCfg.portalCode === '09_DOCUMENT_HUB') {
+    return {
+      documents: [{ DOCUMENT_TITLE: 'BHLS SOP — Gate Entry & Safety Permit Control (QA)', DOCUMENT_CATEGORY: 'POL_SOP', OWNER_DEPARTMENT: 'SAFETY', DOCUMENT_OWNER: 'QA_SETUP_SEED', CURRENT_REVISION: 'R0', DOCUMENT_STATUS: 'APPROVED', DRIVE_FILE_ID: 'QA_SAMPLE_SOP_DOC', ISSUE_DATE: '2026-12-01', REVIEW_DATE: '2027-12-01', ACCESS_CLASSIFICATION: 'INTERNAL', SUPERSEDED_BY_DOC_ID: '', LINK_HEALTH_STATUS: 'VERIFIED' }]
+    };
+  }
+  return {};
+}
+
 function buildSetupHelperGs(portalCfg, qaEnv) {
   const qaData = buildQaPortalData(portalCfg, qaEnv);
+  const uatData = buildQaUatSampleData(portalCfg);
   const propsJson = JSON.stringify(qaEnv.scriptProps || {}, null, 2);
   const dataJson = JSON.stringify(qaData, null, 2);
+  const uatJson = JSON.stringify(uatData, null, 2);
   const childSeedLine = portalCfg.controlSeedFn
     ? `summary.controlMetadata = ${portalCfg.controlSeedFn}(mcWb, 'SYSTEM_SEED');`
     : '';
@@ -484,6 +550,104 @@ function setupQaEnvironmentAndSeed() {
   } catch (_noUi) {}
   return summary;
 }
+
+function seedQaUatSampleData() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) {
+    throw new Error('Open this script bound to the ${portalCfg.portalCode} Google Sheet.');
+  }
+  if (ConfigService.getScriptProperty('ENV_NAME', '') !== 'QA') {
+    throw ErrorService.createAppError('ERR_SYS_CONFIG', 'QA UAT Sample Seed is strictly blocked unless ENV_NAME=QA.');
+  }
+  var UAT_DATA = ${uatJson};
+  var mcWb = '${portalCfg.portalCode}' === '00_MASTER_CONTROL'
+    ? ss
+    : DatabaseService.openWorkbook(ConfigService.getWorkbookId('00_MASTER_CONTROL'));
+  var mcIdCfg = mcWb.getSheetByName('ID_CONFIG');
+  var summary = { portalCode: '${portalCfg.portalCode}', env: 'QA' };
+
+  if ('${portalCfg.portalCode}' === '00_MASTER_CONTROL') {
+    summary.operationalPermissions = qaAppendMissing_(
+      ss.getSheetByName('PORTAL_ACCESS_MATRIX'), 'PERMISSION_ID', UAT_DATA.operationalPermissions || [], 'PORTAL_00', mcIdCfg, 'PRM',
+      function (r) { return String(r.GROUP_ID) + '::' + String(r.PORTAL_ID) + '::' + String(r.MODULE_NAME); }
+    );
+  } else if ('${portalCfg.portalCode}' === '02_HR') {
+    var depCount = qaAppendMissing_(ss.getSheetByName('DEPARTMENT_MASTER'), 'DEPARTMENT_ID', UAT_DATA.departments || [], 'PORTAL_02', mcIdCfg, 'DEP', function (r) { return String(r.DEPARTMENT_CODE).toUpperCase(); });
+    var dsgCount = qaAppendMissing_(ss.getSheetByName('DESIGNATION_MASTER'), 'DESIGNATION_ID', UAT_DATA.designations || [], 'PORTAL_02', mcIdCfg, 'DSG', function (r) { return String(r.DESIGNATION_CODE).toUpperCase(); });
+    var depRows = DatabaseService.readSheetAsObjects(ss.getSheetByName('DEPARTMENT_MASTER')).rows;
+    var dsgRows = DatabaseService.readSheetAsObjects(ss.getSheetByName('DESIGNATION_MASTER')).rows;
+    var empRows = (UAT_DATA.employees || []).map(function (e) {
+      return Object.assign({}, e, {
+        DEPARTMENT_ID: depRows[0] ? depRows[0].DEPARTMENT_ID : '',
+        DESIGNATION_ID: dsgRows[0] ? dsgRows[0].DESIGNATION_ID : ''
+      });
+    });
+    var empCount = qaAppendMissing_(ss.getSheetByName('EMPLOYEE_MASTER'), 'EMPLOYEE_ID', empRows, 'PORTAL_02', mcIdCfg, 'EMP', function (r) { return String(r.EMPLOYEE_NAME).toUpperCase(); });
+    var ctrCount = qaAppendMissing_(ss.getSheetByName('CONTRACTOR_MASTER'), 'CONTRACTOR_ID', UAT_DATA.contractors || [], 'PORTAL_02', mcIdCfg, 'CTR', function (r) { return String(r.CONTRACTOR_NAME).toUpperCase(); });
+    var ctrRows = DatabaseService.readSheetAsObjects(ss.getSheetByName('CONTRACTOR_MASTER')).rows;
+    var wrkRows = (UAT_DATA.workers || []).map(function (w) {
+      return Object.assign({}, w, { CONTRACTOR_ID: ctrRows[0] ? ctrRows[0].CONTRACTOR_ID : '' });
+    });
+    var wrkCount = qaAppendMissing_(ss.getSheetByName('CONTRACTOR_WORKERS'), 'CONTRACTOR_WORKER_ID', wrkRows, 'PORTAL_02', mcIdCfg, 'CTW', function (r) { return String(r.WORKER_NAME).toUpperCase(); });
+    summary.seeded = { departments: depCount, designations: dsgCount, employees: empCount, contractors: ctrCount, workers: wrkCount };
+  } else if ('${portalCfg.portalCode}' === '03_PAYROLL') {
+    summary.payPeriods = qaAppendMissing_(ss.getSheetByName('PAY_PERIODS'), 'PAY_PERIOD_ID', UAT_DATA.payPeriods || [], 'PORTAL_03', mcIdCfg, 'PPD', function (r) { return String(r.PERIOD_CODE).toUpperCase(); });
+  } else if ('${portalCfg.portalCode}' === '04_STORE') {
+    var catAdded = qaAppendMissing_(ss.getSheetByName('CATEGORY_MASTER'), 'CATEGORY_ID', UAT_DATA.categories || [], 'PORTAL_04', mcIdCfg, 'CAT', function (r) { return String(r.CATEGORY_CODE).toUpperCase(); });
+    var locAdded = qaAppendMissing_(ss.getSheetByName('LOCATION_MASTER'), 'LOCATION_ID', UAT_DATA.locations || [], 'PORTAL_04', mcIdCfg, 'LOC', function (r) { return String(r.LOCATION_CODE).toUpperCase(); });
+    var catRows = DatabaseService.readSheetAsObjects(ss.getSheetByName('CATEGORY_MASTER')).rows;
+    var locRows = DatabaseService.readSheetAsObjects(ss.getSheetByName('LOCATION_MASTER')).rows;
+    var itmRows = (UAT_DATA.items || []).map(function (it) {
+      return Object.assign({}, it, {
+        CATEGORY_ID: catRows[0] ? catRows[0].CATEGORY_ID : '',
+        DEFAULT_LOCATION_ID: locRows[0] ? locRows[0].LOCATION_ID : ''
+      });
+    });
+    var itmAdded = qaAppendMissing_(ss.getSheetByName('ITEM_MASTER'), 'ITEM_ID', itmRows, 'PORTAL_04', mcIdCfg, 'ITM', function (r) { return String(r.ITEM_CODE).toUpperCase(); });
+    var allItems = DatabaseService.readSheetAsObjects(ss.getSheetByName('ITEM_MASTER')).rows;
+    var opRows = allItems.length > 0 && locRows.length > 0
+      ? [{ FISCAL_YEAR: '2026-27', ITEM_ID: allItems[0].ITEM_ID, LOCATION_ID: locRows[0].LOCATION_ID, OPENING_QTY: 50, UNIT_OF_MEASURE: allItems[0].UNIT_OF_MEASURE || 'NOS', VERIFIED_BY: 'QA_SETUP_SEED' }]
+      : [];
+    var opAdded = qaAppendMissing_(ss.getSheetByName('OPENING_STOCK'), 'OPENING_ID', opRows, 'PORTAL_04', mcIdCfg, 'OPS', function (r) { return String(r.FISCAL_YEAR) + '::' + String(r.ITEM_ID); });
+    var tolRows = (UAT_DATA.tools || []).map(function (t) { return Object.assign({}, t, { CATEGORY_ID: catRows[0] ? catRows[0].CATEGORY_ID : '' }); });
+    var tolAdded = qaAppendMissing_(ss.getSheetByName('TOOL_REGISTER'), 'TOOL_ID', tolRows, 'PORTAL_04', mcIdCfg, 'TOL', function (r) { return String(r.SERIAL_NUMBER).toUpperCase(); });
+    summary.seeded = { categories: catAdded, locations: locAdded, items: itmAdded, openingStock: opAdded, tools: tolAdded };
+  } else if ('${portalCfg.portalCode}' === '05_PURCHASE') {
+    summary.vendors = qaAppendMissing_(ss.getSheetByName('VENDOR_MASTER'), 'VENDOR_ID', UAT_DATA.vendors || [], 'PORTAL_05', mcIdCfg, 'VND', function (r) { return String(r.VENDOR_NAME).toUpperCase(); });
+  } else if ('${portalCfg.portalCode}' === '06_OPERATIONS') {
+    summary.equipment = qaAppendMissing_(ss.getSheetByName('EQUIPMENT_MASTER'), 'EQUIPMENT_ID', UAT_DATA.equipment || [], 'PORTAL_06', mcIdCfg, 'EQP', function (r) { return String(r.EQUIPMENT_NUMBER).toUpperCase(); });
+  } else if ('${portalCfg.portalCode}' === '07_SAFETY') {
+    var areasAdded = qaAppendMissing_(ss.getSheetByName('AREA_MASTER'), 'AREA_ID', UAT_DATA.areas || [], 'PORTAL_07', mcIdCfg, 'ARE', function (r) { return String(r.AREA_CODE).toUpperCase(); });
+    var hrId = ConfigService.getScriptProperty('WB_02_HR_ID', '');
+    var hrWb = hrId ? DatabaseService.openWorkbook(hrId) : null;
+    var wrkRowsSaf = hrWb && hrWb.getSheetByName('CONTRACTOR_WORKERS') ? DatabaseService.readSheetAsObjects(hrWb.getSheetByName('CONTRACTOR_WORKERS')).rows : [];
+    var trRows = wrkRowsSaf.length > 0
+      ? (UAT_DATA.training || []).map(function (t) { return Object.assign({}, t, { PERSON_ID: wrkRowsSaf[0].CONTRACTOR_WORKER_ID }); })
+      : [];
+    var trAdded = qaAppendMissing_(ss.getSheetByName('TRAINING_REGISTER'), 'SAFETY_TRN_ID', trRows, 'PORTAL_07', mcIdCfg, 'STRN', function (r) { return String(r.PERSON_ID) + '::' + String(r.TRAINING_MODULE); });
+    summary.seeded = { areas: areasAdded, workerTraining: trAdded };
+  } else if ('${portalCfg.portalCode}' === '09_DOCUMENT_HUB') {
+    summary.documents = qaAppendMissing_(ss.getSheetByName('DOCUMENT_REGISTER'), 'DOCUMENT_ID', UAT_DATA.documents || [], 'PORTAL_09', mcIdCfg, 'DOC', function (r) { return String(r.DOCUMENT_TITLE).toUpperCase(); });
+  } else if ('${portalCfg.portalCode}' === '01_GATE_ENTRY') {
+    var geHrId = ConfigService.getScriptProperty('WB_02_HR_ID', '');
+    var geSafId = ConfigService.getScriptProperty('WB_07_SAFETY_ID', '');
+    var geHrWb = geHrId ? DatabaseService.openWorkbook(geHrId) : null;
+    var geSafWb = geSafId ? DatabaseService.openWorkbook(geSafId) : null;
+    if (geHrWb && geSafWb) {
+      summary.syncedContractors = IntegrationService.syncContractorGateCache({ mcWb: mcWb, hrWb: geHrWb, safetyWb: geSafWb, gateWb: ss, actorUserId: 'QA_SETUP_SEED' }).syncedCount;
+    } else {
+      summary.note = 'Run QA UAT seed in 02_HR and 07_SAFETY first to sync contractors.';
+    }
+  } else if ('${portalCfg.portalCode}' === '08_REPORTS_MIS') {
+    summary.note = 'Open Refresh Cross-Portal Snapshots dialog to test live INT-012 snapshot & hourly trigger.';
+  }
+
+  SpreadsheetApp.flush();
+  try {
+    SpreadsheetApp.getUi().alert('BALSONS QA Sample Data (${portalCfg.portalCode})', JSON.stringify(summary), SpreadsheetApp.getUi().ButtonSet.OK);
+  } catch (_noUi) {}
+  return summary;
+}
 `;
 }
 
@@ -561,7 +725,7 @@ function buildBundles() {
         if (pf === 'Code.gs') {
           outCode = outCode.replace(
             /(\.addToUi\(\);)/,
-            ".addSeparator()\n    .addItem('QA Setup: Script Properties & Seed', 'setupQaEnvironmentAndSeed')\n    $1"
+            ".addSeparator()\n    .addItem('QA Setup: Script Properties & Seed', 'setupQaEnvironmentAndSeed')\n    .addItem('QA UAT: Seed Sample Test Data', 'seedQaUatSampleData')\n    $1"
           );
         }
         fs.writeFileSync(path.join(outDir, pf), outCode, 'utf8');

@@ -3,7 +3,7 @@
 
 **Phase:** Phase 5 — Enterprise Cross-Portal Integration  
 **Target Gate:** **`G5`** — Enterprise Integration Approval  
-**Document Status:** **`BUILT & LOCALLY VERIFIED — READY FOR GATE G5 SIGN-OFF`** *(Live Cross-Workbook Execution Queued for Live QA Sandbox Run)*  
+**Document Status:** **`APPROVED — GATE G5 LOCKED (2026-12-15)`** *(Approved by BALSONS Management on 2026-12-15 after `6/6` Integration & V8 RPC Tests and Live `clasp` QA Push; Live Trigger & Multi-User Sandbox Verification Executed inside Phase 7 UAT)*  
 **Organisation:** BALSONS HEAVY LIFT & SHIFT (`BHLS` Prefix Mandate, JTRWF Khordha Context)  
 **Workspace Scope:** `d:\BALSONS NEW SYSTEM 2027` only  
 **Date:** 2026-12-15  

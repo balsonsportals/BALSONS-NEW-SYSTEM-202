@@ -10,6 +10,7 @@ var _DbMis = typeof DatabaseService !== 'undefined' ? DatabaseService : require(
 var _IdMis = typeof IDService !== 'undefined' ? IDService : require('../../core/IDService.gs').IDService;
 var _AccMis = typeof AccessService !== 'undefined' ? AccessService : require('../../core/AccessService.gs').AccessService;
 var _IntMis = typeof IntegrationService !== 'undefined' ? IntegrationService : require('../../core/IntegrationService.gs').IntegrationService;
+var _AudMis = typeof AuditService !== 'undefined' ? AuditService : require('../../core/AuditService.gs').AuditService;
 var _BkpMis = typeof BackupService !== 'undefined' ? BackupService : require('../../core/BackupService.gs').BackupService;
 var _RepMis = typeof ReportService !== 'undefined' ? ReportService : require('../../core/BackupService.gs').ReportService;
 var _MisSch = typeof MisSchema !== 'undefined' ? MisSchema : require('./MisSchema.gs').MisSchema;
@@ -356,6 +357,36 @@ var MisService = (function () {
     return _BkpMis.buildBackupManifest('08_REPORTS_MIS', snapshotFileId, counts);
   }
 
+  function assertAutomationAdmin(mcWb, ctx, actionName) {
+    var sec = authorizeMis(mcWb, ctx, 'REPORT_CONFIG', 'ADMINISTER');
+    _AudMis.logEvent(mcSheet(mcWb, 'AUDIT_LOG'), {
+      userId: sec.auth.user.userId,
+      portalId: PORTAL_ID,
+      entityName: 'AUTOMATION_TRIGGER',
+      recordId: actionName || 'MIS_HOURLY_SYNC',
+      action: 'ADMINISTER',
+      newValue: actionName || 'TRIGGER_OP'
+    });
+    return sec.auth.user;
+  }
+
+  function recordAutomationRunFailure(mcWb, misWb, errorCode, detail) {
+    var nowIso = new Date().toISOString();
+    var dqs = misSheet(misWb, 'DATA_QUALITY_LOG');
+    var dqId = _IdMis.generateNextId(mcSheet(mcWb, 'ID_CONFIG'), 'DQ', dqs, 'DQ_ID');
+    _DbMis.appendRowVerified(dqs, {
+      DQ_ID: dqId,
+      DETECTED_AT: nowIso,
+      PORTAL_ID: PORTAL_ID,
+      ISSUE_TYPE: 'AUTOMATION_FAILURE',
+      AFFECTED_RECORD_ID: 'misJob_runHourlySyncAndReconcile',
+      DESCRIPTION: String(errorCode || 'ERR_INT_SYNC_FAILED') + ': ' + String(detail || ''),
+      RESOLUTION_STATUS: 'OPEN',
+      RESOLVED_BY: ''
+    }, 'DQ_ID');
+    return { DQ_ID: dqId, ERROR_CODE: errorCode, DESCRIPTION: detail };
+  }
+
   return {
     PORTAL_ID: PORTAL_ID,
     configureReportSource: configureReportSource,
@@ -363,7 +394,9 @@ var MisService = (function () {
     refreshAllSnapshots: refreshAllSnapshots,
     getMisDashboard: getMisDashboard,
     runCrossPortalReconciliation: runCrossPortalReconciliation,
-    createBackupManifest: createBackupManifest
+    createBackupManifest: createBackupManifest,
+    assertAutomationAdmin: assertAutomationAdmin,
+    recordAutomationRunFailure: recordAutomationRunFailure
   };
 })();
 

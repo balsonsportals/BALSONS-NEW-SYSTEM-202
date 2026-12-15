@@ -632,6 +632,69 @@ var MasterControlService = (function () {
     return _BkpMc.buildBackupManifest('00_MASTER_CONTROL', snapshotFileId, counts);
   }
 
+  /**
+   * Evaluates production & UAT operational readiness posture across Master Control ScriptProperties,
+   * access controls, integration health, and QA sandbox markers (Phase 7 / Gate G7).
+   */
+  function getOperationalReadinessSnapshot(wb, ctx) {
+    var sec = authorizeMc(wb, ctx, 'SYSTEM_CONFIG', 'VIEW');
+    var accessCfg = _CfgMc.parseAccessConfig(sec.tables.accessConfig);
+    var sysRows = _DbMc.readSheetAsObjects(getSheet(wb, 'SYSTEM_CONFIG')).rows;
+    var intRows = _DbMc.readSheetAsObjects(getSheet(wb, 'INTEGRATION_REGISTER')).rows;
+
+    var propKeys = [
+      'MASTER_CONTROL_ID', 'WB_01_GATE_ENTRY_ID', 'WB_02_HR_ID', 'WB_03_PAYROLL_ID',
+      'WB_04_STORE_ID', 'WB_05_PURCHASE_ID', 'WB_06_OPERATIONS_ID', 'WB_07_SAFETY_ID',
+      'WB_08_REPORTS_MIS_ID', 'WB_09_DOCUMENT_HUB_ID'
+    ];
+    var linkedWorkbooks = {};
+    var missingWorkbookKeys = [];
+    for (var k = 0; k < propKeys.length; k++) {
+      var val = _CfgMc.getScriptProperty(propKeys[k], '');
+      linkedWorkbooks[propKeys[k]] = !!val;
+      if (!val) { missingWorkbookKeys.push(propKeys[k]); }
+    }
+
+    var envName = _CfgMc.getScriptProperty('ENV_NAME', 'UNCONFIGURED');
+    var qaConfigMarkers = [];
+    for (var s = 0; s < sysRows.length; s++) {
+      var desc = String(sysRows[s].DESCRIPTION || '');
+      var cat = String(sysRows[s].CONFIG_CATEGORY || '');
+      if (desc.indexOf('QA SANDBOX') !== -1 || cat.indexOf('QA_SANDBOX') !== -1) {
+        qaConfigMarkers.push(sysRows[s].CONFIG_KEY);
+      }
+    }
+
+    var unhealthyIntegrations = [];
+    for (var n = 0; n < intRows.length; n++) {
+      if (intRows[n].SYNC_HEALTH === 'STALE' || intRows[n].SYNC_HEALTH === 'FAILED') {
+        unhealthyIntegrations.push(intRows[n].INTERFACE_ID);
+      }
+    }
+
+    var prodBlockers = [];
+    if (envName !== 'PROD') { prodBlockers.push('ENV_NAME=' + envName + ' (Production release disabled until G7/G8)'); }
+    if (accessCfg.BOOTSTRAPPED !== 'TRUE') { prodBlockers.push('MASTER_CONTROL_NOT_BOOTSTRAPPED'); }
+    if (accessCfg.AUTO_DRIVE_PERMISSIONS !== 'OFF') { prodBlockers.push('AUTO_DRIVE_PERMISSIONS_MUST_BE_OFF'); }
+    if (missingWorkbookKeys.length > 0) { prodBlockers.push('MISSING_WORKBOOK_IDS:' + missingWorkbookKeys.join(',')); }
+    if (qaConfigMarkers.length > 0) { prodBlockers.push('QA_SANDBOX_CONFIGS_REQUIRE_EXEC_SIGNOFF:' + qaConfigMarkers.join(',')); }
+
+    return {
+      portalCode: PORTAL_ID,
+      checkedAt: new Date().toISOString(),
+      environment: envName,
+      bootstrapped: accessCfg.BOOTSTRAPPED === 'TRUE',
+      autoDrivePermissions: accessCfg.AUTO_DRIVE_PERMISSIONS,
+      allWorkbooksLinked: missingWorkbookKeys.length === 0,
+      linkedWorkbooks: linkedWorkbooks,
+      missingWorkbookKeys: missingWorkbookKeys,
+      qaConfigMarkers: qaConfigMarkers,
+      unhealthyIntegrations: unhealthyIntegrations,
+      productionReadyForG8: prodBlockers.length === 0,
+      productionBlockers: prodBlockers
+    };
+  }
+
   return {
     PORTAL_ID: PORTAL_ID,
     seedBaselineData: seedBaselineData,
@@ -648,7 +711,8 @@ var MasterControlService = (function () {
     decideChangeRequest: decideChangeRequest,
     queryAuditLogs: queryAuditLogs,
     previewDriveAcl: previewDriveAcl,
-    createBackupManifest: createBackupManifest
+    createBackupManifest: createBackupManifest,
+    getOperationalReadinessSnapshot: getOperationalReadinessSnapshot
   };
 })();
 

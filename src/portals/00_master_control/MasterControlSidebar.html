@@ -51,6 +51,7 @@
       </div>
       <div class="bhls-btn-row">
         <button type="button" class="bhls-btn bhls-btn-primary" id="btn-refresh-health">REFRESH HEALTH</button>
+        <button type="button" class="bhls-btn bhls-btn-secondary" id="btn-check-readiness">PROD READINESS CHECK</button>
       </div>
     </section>
 
@@ -221,6 +222,21 @@
       }
 
       document.getElementById('btn-refresh-health').addEventListener('click', refreshDashboard);
+      document.getElementById('btn-check-readiness').addEventListener('click', function () {
+        BalsonsUI.submitAction({
+          serverFn: 'mcApi_getOperationalReadinessSnapshot',
+          payload: {},
+          requiredFields: [],
+          buttonEl: document.getElementById('btn-check-readiness'),
+          onSuccess: function (res) {
+            var d = res.data || {};
+            var msg = 'Env: ' + (d.environment || '?') + ' | Ready for G8: ' + (d.productionReadyForG8 ? 'YES' : 'NO') +
+              ' | Blockers: ' + ((d.productionBlockers && d.productionBlockers.length) ? d.productionBlockers.join('; ') : 'NONE');
+            showAlert(msg, !d.productionReadyForG8, res.correlationId);
+          },
+          onError: function (err) { showAlert(err.userMessage, true, err.correlationId); }
+        });
+      });
       document.getElementById('btn-reset-user').addEventListener('click', function () { document.getElementById('form-register-user').reset(); });
 
       document.getElementById('btn-save-user').addEventListener('click', function () {
